@@ -1,0 +1,408 @@
+# PLAN.md — Plano de execução do NoCode CRM
+
+Plano de construção do MVP descrito em [`PRD.md`](./PRD.md) e [`CLAUDE.md`](../CLAUDE.md).
+
+## Estratégia
+
+O projeto é construído em **duas fases**:
+
+1. **Fase 1 — Interface (M0–M9):** todas as telas do produto prontas e navegáveis, alimentadas por **dados mockados**. Permite validar UX, layout e fluxo antes de qualquer decisão de banco.
+2. **Fase 2 — Backend (M10–M18):** Supabase (schema, RLS, Auth), Server Actions, Resend e Stripe substituem os mocks tela a tela, até o deploy.
+
+### Regra que torna a troca mock → backend barata
+
+- Os tipos de domínio (`Lead`, `Deal`, `Activity`, `Workspace`, `Member`) são definidos em `types/` **já no formato do modelo de dados** do CLAUDE.md §4 (valores em centavos, datas ISO, `stage`/`status` em inglês).
+- Componentes **nunca** importam mocks diretamente. Toda leitura passa por uma camada `lib/data/` (ex.: `getLeads(workspaceId, filters)`), e toda mutação por funções em `actions/`.
+- Na Fase 1, `lib/data/*` e `actions/*` leem/escrevem em `lib/mocks/*`. Na Fase 2, apenas o corpo dessas funções muda — os componentes ficam intactos.
+
+### Convenções de cada milestone
+
+- Uma branch por milestone, criada a partir de `main` atualizada.
+- Antes do commit final: `npm run lint` e `npm run build` sem erros + teste manual do fluxo entregue.
+- Commit final em Conventional Commits, em pt-BR; merge na `main` via PR.
+- Todo componente novo entrega os estados **loading (skeleton)**, **vazio** e **erro**.
+
+---
+
+## Fase 1 — Interface
+
+### M0 — Setup do projeto
+
+**Branch:** `chore/setup`
+
+**Objetivo:** repositório inicializado com a stack base configurada e pronto para desenvolvimento.
+
+**Entregas:**
+- [ ] `git init`, `.gitignore` (incluindo `.env.local`) e repositório no GitHub
+- [ ] Next.js 14 (App Router) + React 18 + TypeScript 5 com `strict: true`
+- [ ] Tailwind CSS configurado
+- [ ] shadcn/ui inicializado (`components.json`, `components/ui/`)
+- [ ] ESLint + Prettier (com plugin de ordenação de classes Tailwind)
+- [ ] Estrutura de pastas do CLAUDE.md §3 criada (`app/`, `components/`, `lib/`, `actions/`, `types/`, `supabase/`, `emails/`, `hooks/`)
+- [ ] `lib/utils.ts` com `cn()`, `formatCurrency()` (BRL, a partir de centavos) e `formatDate()` (`dd/MM/yyyy`, `America/Sao_Paulo`)
+- [ ] `lib/config/site.ts` com nome do produto (NoCode CRM), URLs e metadados
+- [ ] `lib/config/plans.ts` com limites Free/Pro (2 colaboradores, 50 leads / ilimitado, R$ 49)
+- [ ] `.env.example` com todas as variáveis do CLAUDE.md §5
+- [ ] `npm run dev`, `npm run lint` e `npm run build` funcionando
+
+**Commit final:** `chore: configura projeto Next.js com Tailwind, shadcn/ui e TypeScript`
+
+---
+
+### M1 — Design system e layout base
+
+**Branch:** `feat/layout-base`
+
+**Objetivo:** identidade visual aplicada e casca da área autenticada (sidebar + header) navegável.
+
+**Entregas:**
+- [ ] Tokens de cor em `app/globals.css` (light e dark) conforme CLAUDE.md §6, incluindo `--success` e `--warning`
+- [ ] Cores das 6 etapas do pipeline centralizadas (ex.: `lib/config/pipeline.ts` com label pt-BR, chave e cor)
+- [ ] Fonte Inter via `next/font/google`; `--radius: 0.5rem`
+- [ ] Dark mode com `next-themes` + toggle de tema
+- [ ] Componentes shadcn necessários instalados (button, input, card, badge, dialog, sheet, dropdown-menu, select, table, skeleton, avatar, form, sonner, etc.)
+- [ ] `<Toaster />` (sonner) no layout raiz
+- [ ] `components/layout/sidebar.tsx` (~240px, recolhível) com navegação Dashboard, Leads, Pipeline, Configurações e usuário no rodapé
+- [ ] `components/layout/workspace-switcher.tsx` (dropdown com workspaces mockados)
+- [ ] Sidebar vira drawer (`Sheet`) abaixo de `md`
+- [ ] `components/layout/page-header.tsx` (título, busca, ação primária)
+- [ ] Rotas `app/(app)/[workspaceSlug]/{dashboard,leads,pipeline,settings}` com páginas placeholder
+- [ ] Componentes genéricos de estado: `EmptyState`, `ErrorState` e skeletons
+- [ ] Tipos de domínio em `types/` e mocks iniciais em `lib/mocks/` (workspaces, usuários)
+
+**Commit final:** `feat: adiciona design system, tema escuro e layout com sidebar`
+
+---
+
+### M2 — Telas de autenticação
+
+**Branch:** `feat/auth-ui`
+
+**Objetivo:** fluxo de login, cadastro e convite navegável (sem autenticação real).
+
+**Entregas:**
+- [ ] Layout `app/(auth)/layout.tsx` centralizado com logo
+- [ ] `/login` — e-mail/senha + aba/opção "Entrar com link mágico"
+- [ ] `/signup` — nome, e-mail, senha
+- [ ] Tela de recuperar senha e de "verifique seu e-mail"
+- [ ] `/invite/[token]` — aceitar convite (estados: válido, expirado, já aceito)
+- [ ] Tela de onboarding "Criar seu primeiro workspace" (nome → slug gerado)
+- [ ] Schemas zod em `lib/validations/auth.ts` e `lib/validations/workspace.ts`
+- [ ] Formulários com react-hook-form + zod, mensagens de erro em pt-BR
+- [ ] Submit simulado redirecionando para `/[workspaceSlug]/dashboard`
+
+**Commit final:** `feat: adiciona telas de login, cadastro, convite e criação de workspace`
+
+---
+
+### M3 — Leads (interface)
+
+**Branch:** `feat/leads-ui`
+
+**Objetivo:** CRUD de leads completo sobre dados mockados, com listagem, filtros e detalhe.
+
+**Entregas:**
+- [ ] Mock de ~30 leads em `lib/mocks/leads.ts` + `lib/data/leads.ts` (`getLeads`, `getLeadById`)
+- [ ] `actions/leads.ts` (`createLead`, `updateLead`, `deleteLead`) operando nos mocks
+- [ ] Schema zod `lib/validations/lead.ts` (nome, e-mail, telefone, empresa, cargo, status, responsável)
+- [ ] Listagem em tabela (`components/leads/leads-table.tsx`) com badge de status
+- [ ] Busca por nome/e-mail/empresa
+- [ ] Filtros por status, responsável e intervalo de data, refletidos na URL (`searchParams`)
+- [ ] Paginação
+- [ ] Dialog/Sheet "Novo lead" e "Editar lead"
+- [ ] Confirmação de exclusão (`AlertDialog`) + toast
+- [ ] Página `leads/[leadId]` com perfil completo e área reservada para timeline
+- [ ] Estados loading, vazio ("Nenhum lead ainda — Cadastrar lead") e erro
+
+**Commit final:** `feat: adiciona listagem, filtros e cadastro de leads com dados mockados`
+
+---
+
+### M4 — Atividades (interface)
+
+**Branch:** `feat/activities-ui`
+
+**Objetivo:** registro de atividades e timeline cronológica na página do lead.
+
+**Entregas:**
+- [ ] Mock de atividades + `lib/data/activities.ts` (`getActivitiesByLead`)
+- [ ] `actions/activities.ts` (`createActivity`, `deleteActivity`) operando nos mocks
+- [ ] Schema zod `lib/validations/activity.ts` (tipo, descrição, data)
+- [ ] Formulário de nova atividade com seletor de tipo (Ligação, E-mail, Reunião, Nota)
+- [ ] `components/activities/activity-timeline.tsx` ordenada por `occurred_at` desc
+- [ ] Ícones por tipo: `Phone`, `Mail`, `CalendarDays`, `StickyNote`
+- [ ] Autor (avatar + nome) e data formatada em cada item
+- [ ] Estado vazio na timeline com CTA "Registrar atividade"
+
+**Commit final:** `feat: adiciona registro de atividades e timeline do lead`
+
+---
+
+### M5 — Pipeline Kanban (interface)
+
+**Branch:** `feat/kanban-ui`
+
+**Objetivo:** board Kanban com drag-and-drop funcional em estado local.
+
+**Entregas:**
+- [ ] Mock de negócios + `lib/data/deals.ts` (`getDealsByWorkspace`)
+- [ ] `actions/deals.ts` (`createDeal`, `updateDeal`, `moveDeal`, `deleteDeal`) operando nos mocks
+- [ ] Schema zod `lib/validations/deal.ts` (título, valor, lead, responsável, prazo)
+- [ ] `components/pipeline/board.tsx` com rolagem horizontal sobre fundo `--muted`
+- [ ] `components/pipeline/column.tsx` (~300px) com bolinha/faixa da cor da etapa, contagem e total em R$
+- [ ] `components/pipeline/deal-card.tsx` com título, valor (`tabular-nums`), lead, avatar do responsável e prazo (cor `--warning` se próximo/atrasado)
+- [ ] Drag-and-drop com @dnd-kit entre colunas e reordenação dentro da coluna (`position`)
+- [ ] Suporte a teclado (`KeyboardSensor`) e `DragOverlay` com `shadow-md`
+- [ ] Atualização otimista + chamada a `moveDeal`, com rollback e toast em caso de erro
+- [ ] Dialog "Novo negócio" e edição ao clicar no card
+- [ ] Filtro por responsável no header do pipeline
+
+**Commit final:** `feat: adiciona pipeline Kanban com drag-and-drop`
+
+---
+
+### M6 — Dashboard (interface)
+
+**Branch:** `feat/dashboard-ui`
+
+**Objetivo:** painel de métricas de vendas calculadas a partir dos mocks.
+
+**Entregas:**
+- [ ] `lib/data/dashboard.ts` (`getDashboardMetrics`, `getFunnelData`, `getUpcomingDeals`)
+- [ ] Cards: total de leads, negócios abertos, valor total do pipeline, taxa de conversão
+- [ ] Gráfico de funil por etapa com Recharts (cores das etapas), em componente client
+- [ ] Lista "Meus negócios com prazo próximo" (próximos 7 dias + atrasados destacados)
+- [ ] Skeletons para cards e gráfico
+- [ ] Estado vazio para workspace sem dados (CTA para cadastrar lead)
+
+**Commit final:** `feat: adiciona dashboard com métricas e funil de vendas`
+
+---
+
+### M7 — Configurações: membros e plano (interface)
+
+**Branch:** `feat/settings-ui`
+
+**Objetivo:** telas de gestão do workspace, time e assinatura.
+
+**Entregas:**
+- [ ] `settings/` — dados gerais do workspace (nome, slug)
+- [ ] `settings/members` — lista de membros com papel (admin/membro), convites pendentes e ação de remover/alterar papel
+- [ ] Dialog "Convidar colaborador" (e-mail + papel) com schema zod
+- [ ] `settings/billing` — plano atual, uso (colaboradores x/2, leads x/50) com barra de progresso, botão "Fazer upgrade" e "Gerenciar assinatura"
+- [ ] Ações de admin ocultas/desabilitadas para membro (papel vindo do mock)
+- [ ] Aviso de limite atingido reutilizável (`components/billing/limit-banner.tsx`)
+
+**Commit final:** `feat: adiciona telas de configurações, membros e plano`
+
+---
+
+### M8 — Landing page
+
+**Branch:** `feat/landing`
+
+**Objetivo:** página pública de apresentação do produto.
+
+**Entregas:**
+- [ ] `app/(marketing)/layout.tsx` com header (logo, Entrar, Começar grátis) e footer
+- [ ] Hero com título, subtítulo, CTA e imagem/print do Kanban
+- [ ] Seção Funcionalidades (Leads, Pipeline, Atividades, Dashboard, Times)
+- [ ] Seção Planos e preços (Free vs Pro) lendo de `lib/config/plans.ts`
+- [ ] CTA final
+- [ ] Metadados SEO e Open Graph a partir de `lib/config/site.ts`
+- [ ] Responsiva e com dark mode
+
+**Commit final:** `feat: adiciona landing page com funcionalidades e planos`
+
+---
+
+### M9 — Revisão da interface
+
+**Branch:** `chore/ui-review`
+
+**Objetivo:** fechar a Fase 1 com a interface consistente antes de ligar o backend.
+
+**Entregas:**
+- [ ] Navegação ponta a ponta: landing → cadastro → workspace → leads → atividade → pipeline → dashboard
+- [ ] Revisão responsiva (mobile, tablet, desktop) e dark mode em todas as telas
+- [ ] Revisão de acessibilidade: foco visível, contraste AA, labels, DnD por teclado
+- [ ] Todas as strings em pt-BR; nenhum componente importando `lib/mocks` diretamente
+- [ ] Remoção de código morto e ajustes de consistência visual
+
+**Commit final:** `chore: revisa consistência, responsividade e acessibilidade da interface`
+
+---
+
+## Fase 2 — Backend
+
+### M10 — Supabase: schema, RLS e tipos
+
+**Branch:** `feat/supabase-schema`
+
+**Objetivo:** banco de dados completo, seguro e versionado.
+
+**Entregas:**
+- [ ] Projeto Supabase criado (dev) e Supabase CLI configurado localmente
+- [ ] Migration com enums (`workspace_plan`, `member_role`, `lead_status`, `deal_stage`, `activity_type`)
+- [ ] Migration das tabelas `profiles`, `workspaces`, `workspace_members`, `invitations`, `leads`, `deals`, `activities` (CLAUDE.md §4)
+- [ ] Trigger que cria `profiles` ao inserir em `auth.users`
+- [ ] Funções auxiliares `is_workspace_member(ws)` e `is_workspace_admin(ws)` (`security definer`)
+- [ ] RLS habilitado em **todas** as tabelas com policies de select/insert/update/delete por membro/admin
+- [ ] Índices em FKs e colunas filtradas (`workspace_id`, `owner_id`, `stage`, `status`, `lead_id`)
+- [ ] `supabase/seed.sql` com dados equivalentes aos mocks
+- [ ] `types/database.ts` gerado e tipos de domínio derivados dele
+- [ ] Verificação no advisor de segurança do Supabase sem alertas
+
+**Commit final:** `feat: cria schema do banco com RLS e tipos gerados`
+
+---
+
+### M11 — Autenticação e workspaces
+
+**Branch:** `feat/auth-workspaces`
+
+**Objetivo:** usuários reais autenticados, com criação e troca de workspaces isolados.
+
+**Entregas:**
+- [ ] `lib/supabase/client.ts`, `server.ts` e `middleware.ts` com `@supabase/ssr`
+- [ ] `middleware.ts` com refresh de sessão e proteção de `(app)`
+- [ ] Login e cadastro com e-mail/senha + magic link + recuperação de senha
+- [ ] Rota de callback de auth e logout
+- [ ] `actions/workspaces.ts` — criar workspace (criador vira admin), slug único
+- [ ] Layout `(app)/[workspaceSlug]` resolve o workspace e valida que o usuário é membro (404 caso contrário)
+- [ ] Workspace switcher lendo os workspaces reais do usuário
+- [ ] Redirecionamento pós-login para o último workspace ou onboarding
+- [ ] Teste manual de isolamento: usuário A não acessa dados do workspace de B
+
+**Commit final:** `feat: integra autenticação Supabase e gestão de workspaces`
+
+---
+
+### M12 — Leads e atividades no banco
+
+**Branch:** `feat/leads-backend`
+
+**Objetivo:** substituir os mocks de leads e atividades por dados reais.
+
+**Entregas:**
+- [ ] `lib/data/leads.ts` com queries Supabase (busca, filtros, paginação no servidor)
+- [ ] `actions/leads.ts` com validação zod no servidor, checagem de membro e `revalidatePath`
+- [ ] `lib/data/activities.ts` e `actions/activities.ts` reais (autor = usuário logado)
+- [ ] Erros do banco traduzidos para mensagens pt-BR via toast
+- [ ] Remoção dos mocks de leads e atividades
+
+**Commit final:** `feat: persiste leads e atividades no Supabase`
+
+---
+
+### M13 — Pipeline persistido
+
+**Branch:** `feat/kanban-backend`
+
+**Objetivo:** negócios e drag-and-drop persistidos no banco.
+
+**Entregas:**
+- [ ] `lib/data/deals.ts` real, com join de lead e responsável
+- [ ] `actions/deals.ts` real com validação zod
+- [ ] `moveDeal` atualizando `stage` e `position` de forma atômica (função RPC no Postgres via migration)
+- [ ] Atualização otimista mantida, com rollback em erro
+- [ ] Remoção dos mocks de negócios
+
+**Commit final:** `feat: persiste negócios e drag-and-drop do pipeline`
+
+---
+
+### M14 — Dashboard com dados reais
+
+**Branch:** `feat/dashboard-backend`
+
+**Objetivo:** métricas calculadas no banco.
+
+**Entregas:**
+- [ ] Agregações em SQL (view ou função RPC) para cards e funil, respeitando RLS
+- [ ] Taxa de conversão = ganhos / (ganhos + perdidos), com tratamento de divisão por zero
+- [ ] Negócios do usuário logado com prazo próximo
+- [ ] Remoção dos mocks restantes de dashboard
+
+**Commit final:** `feat: calcula métricas do dashboard a partir do banco`
+
+---
+
+### M15 — Colaboração: convites e papéis
+
+**Branch:** `feat/invitations`
+
+**Objetivo:** convidar colaboradores por e-mail e aplicar permissões de papel.
+
+**Entregas:**
+- [ ] `lib/resend/` com client e domínio de envio configurado
+- [ ] Template `emails/invitation.tsx` (React Email) em pt-BR
+- [ ] `actions/invitations.ts` — criar convite (somente admin), token seguro, `expires_at`, reenviar e cancelar
+- [ ] `/invite/[token]` real: valida token, exige login/cadastro com o e-mail convidado, cria `workspace_members` e marca `accepted_at`
+- [ ] Alterar papel e remover membro (somente admin; impedir remover o último admin)
+- [ ] Permissões checadas no servidor e refletidas nas policies RLS
+
+**Commit final:** `feat: adiciona convites por e-mail e permissões de admin e membro`
+
+---
+
+### M16 — Monetização com Stripe
+
+**Branch:** `feat/stripe`
+
+**Objetivo:** plano Pro pago e limites do Free aplicados no servidor.
+
+**Entregas:**
+- [ ] Produto e preço Pro (R$ 49/mês, BRL) no Stripe; `STRIPE_PRO_PRICE_ID` no env
+- [ ] `lib/stripe/` com client server-side
+- [ ] `actions/billing.ts` — `createCheckoutSession` (cria/reutiliza `stripe_customer_id`) e `createPortalSession` (somente admin)
+- [ ] `app/api/webhooks/stripe/route.ts` com `constructEvent` e idempotência (tabela `stripe_events` via migration)
+- [ ] Eventos tratados: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`
+- [ ] Atualização de `plan`, `subscription_status` e `stripe_subscription_id` no workspace
+- [ ] Enforcement no servidor: bloqueio de novo lead acima de 50 e de novo membro/convite acima de 2 no Free, lendo `lib/config/plans.ts`
+- [ ] Banner de limite e tela de billing com dados reais
+- [ ] Teste com `stripe listen` e cartões de teste (sucesso, recusa, cancelamento)
+
+**Commit final:** `feat: integra Stripe com checkout, webhook, portal e limites de plano`
+
+---
+
+### M17 — QA e endurecimento
+
+**Branch:** `chore/qa`
+
+**Objetivo:** garantir qualidade e segurança antes de produção.
+
+**Entregas:**
+- [ ] Testes de RLS: membro de outro workspace não lê nem altera dados (SQL ou testes automatizados)
+- [ ] Testes E2E dos fluxos críticos (cadastro → workspace → lead → negócio → mover etapa; convite; upgrade)
+- [ ] Revisão de segurança: nenhuma chave secreta em `NEXT_PUBLIC_*`, validação zod em todas as actions
+- [ ] Páginas `not-found` e `error` customizadas
+- [ ] Revisão de performance (consultas indexadas, Server Components, bundle)
+
+**Commit final:** `chore: adiciona testes de RLS e E2E e revisa segurança`
+
+---
+
+### M18 — Deploy
+
+**Branch:** `chore/deploy`
+
+**Objetivo:** aplicação em produção na Vercel com Supabase de produção.
+
+**Entregas:**
+- [ ] Projeto Supabase de produção com migrations aplicadas
+- [ ] URLs de redirecionamento de Auth configuradas para o domínio de produção
+- [ ] Projeto Vercel conectado ao GitHub com variáveis de ambiente de produção
+- [ ] Domínio de envio do Resend verificado (SPF/DKIM)
+- [ ] Stripe em modo live: produto, preço e endpoint de webhook de produção
+- [ ] Smoke test em produção: cadastro, login, CRUD, Kanban, convite e checkout
+- [ ] README com instruções de setup local e deploy
+
+**Commit final:** `chore: configura deploy de produção na Vercel e Supabase`
+
+---
+
+## Pós-MVP (backlog)
+
+Fora do escopo deste plano, conforme PRD: calendário, notificações, chat/mensagens, relatórios e exportação, API pública/integrações, upload de arquivos e onboarding guiado.
