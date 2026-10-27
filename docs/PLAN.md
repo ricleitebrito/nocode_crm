@@ -33,7 +33,7 @@ O projeto é construído em **duas fases**:
 **Objetivo:** repositório inicializado com a stack base configurada e pronto para desenvolvimento.
 
 **Entregas:**
-- [ ] `git init`, `.gitignore` (incluindo `.env.local`) e repositório no GitHub _(git local ok; falta criar o remoto no GitHub)_
+- [x] `git init`, `.gitignore` (incluindo `.env.local`) e repositório no GitHub
 - [x] Next.js 14 (App Router) + React 18 + TypeScript 5 com `strict: true`
 - [x] Tailwind CSS configurado
 - [x] shadcn/ui inicializado (`components.json`, `components/ui/`)
