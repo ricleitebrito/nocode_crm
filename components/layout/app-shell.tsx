@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
@@ -27,6 +27,14 @@ export function AppShell({
 }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
+
+  // Fecha o drawer se a tela crescer até o breakpoint `md` (ex.: girar o tablet).
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)")
+    const handleChange = (e: MediaQueryListEvent) => e.matches && setMobileOpen(false)
+    media.addEventListener("change", handleChange)
+    return () => media.removeEventListener("change", handleChange)
+  }, [])
 
   function toggleCollapsed() {
     const next = !collapsed
