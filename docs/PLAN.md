@@ -56,19 +56,19 @@ O projeto é construído em **duas fases**:
 **Objetivo:** identidade visual aplicada e casca da área autenticada (sidebar + header) navegável.
 
 **Entregas:**
-- [ ] Tokens de cor em `app/globals.css` (light e dark) conforme CLAUDE.md §6, incluindo `--success` e `--warning`
-- [ ] Cores das 6 etapas do pipeline centralizadas (ex.: `lib/config/pipeline.ts` com label pt-BR, chave e cor)
-- [ ] Fonte Inter via `next/font/google`; `--radius: 0.5rem`
-- [ ] Dark mode com `next-themes` + toggle de tema
-- [ ] Componentes shadcn necessários instalados (button, input, card, badge, dialog, sheet, dropdown-menu, select, table, skeleton, avatar, form, sonner, etc.)
-- [ ] `<Toaster />` (sonner) no layout raiz
-- [ ] `components/layout/sidebar.tsx` (~240px, recolhível) com navegação Dashboard, Leads, Pipeline, Configurações e usuário no rodapé
-- [ ] `components/layout/workspace-switcher.tsx` (dropdown com workspaces mockados)
-- [ ] Sidebar vira drawer (`Sheet`) abaixo de `md`
-- [ ] `components/layout/page-header.tsx` (título, busca, ação primária)
-- [ ] Rotas `app/(app)/[workspaceSlug]/{dashboard,leads,pipeline,settings}` com páginas placeholder
-- [ ] Componentes genéricos de estado: `EmptyState`, `ErrorState` e skeletons
-- [ ] Tipos de domínio em `types/` e mocks iniciais em `lib/mocks/` (workspaces, usuários)
+- [x] Tokens de cor em `app/globals.css` (light e dark) conforme CLAUDE.md §6, incluindo `--success` e `--warning`
+- [x] Cores das 6 etapas do pipeline centralizadas (ex.: `lib/config/pipeline.ts` com label pt-BR, chave e cor)
+- [x] Fonte Inter via `next/font/google`; `--radius: 0.5rem`
+- [x] Dark mode com `next-themes` + toggle de tema
+- [x] Componentes shadcn necessários instalados (button, input, card, badge, dialog, sheet, dropdown-menu, select, table, skeleton, avatar, form, sonner, etc.)
+- [x] `<Toaster />` (sonner) no layout raiz
+- [x] `components/layout/sidebar.tsx` (~240px, recolhível) com navegação Dashboard, Leads, Pipeline, Configurações e usuário no rodapé
+- [x] `components/layout/workspace-switcher.tsx` (dropdown com workspaces mockados)
+- [x] Sidebar vira drawer (`Sheet`) abaixo de `md`
+- [x] `components/layout/page-header.tsx` (título, busca, ação primária)
+- [x] Rotas `app/(app)/[workspaceSlug]/{dashboard,leads,pipeline,settings}` com páginas placeholder
+- [x] Componentes genéricos de estado: `EmptyState`, `ErrorState` e skeletons
+- [x] Tipos de domínio em `types/` e mocks iniciais em `lib/mocks/` (workspaces, usuários)
 
 **Commit final:** `feat: adiciona design system, tema escuro e layout com sidebar`
 

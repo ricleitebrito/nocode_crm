@@ -1,0 +1,90 @@
+/*
+ * Tipos de domínio no formato do modelo de dados (CLAUDE.md §4):
+ * chaves em snake_case, valores monetários em centavos, datas em ISO 8601.
+ * Na Fase 2 passam a derivar de `types/database.ts`.
+ */
+import type { PlanId } from "@/lib/config/plans"
+import type { PipelineStageKey } from "@/lib/config/pipeline"
+
+export type MemberRole = "admin" | "member"
+
+export type SubscriptionStatus =
+  "active" | "trialing" | "past_due" | "canceled" | "incomplete" | "unpaid"
+
+export type Workspace = {
+  id: string
+  name: string
+  slug: string
+  plan: PlanId
+  stripe_customer_id: string | null
+  stripe_subscription_id: string | null
+  subscription_status: SubscriptionStatus | null
+  created_at: string
+}
+
+export type Profile = {
+  id: string
+  full_name: string
+  avatar_url: string | null
+}
+
+/** Usuário autenticado: perfil + e-mail (vem de `auth.users`). */
+export type CurrentUser = Profile & {
+  email: string
+}
+
+export type WorkspaceMember = {
+  workspace_id: string
+  user_id: string
+  role: MemberRole
+  created_at: string
+}
+
+/** Workspace com o papel do usuário atual nele. */
+export type WorkspaceWithRole = Workspace & {
+  role: MemberRole
+}
+
+/** Status provisório — a validar no M3 (não definido no PRD). */
+export type LeadStatus = "new" | "contacted" | "qualified" | "unqualified" | "customer"
+
+export type Lead = {
+  id: string
+  workspace_id: string
+  name: string
+  email: string | null
+  phone: string | null
+  company: string | null
+  job_title: string | null
+  status: LeadStatus
+  owner_id: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type Deal = {
+  id: string
+  workspace_id: string
+  lead_id: string
+  title: string
+  value_cents: number
+  stage: PipelineStageKey
+  position: number
+  owner_id: string | null
+  due_date: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ActivityType = "call" | "email" | "meeting" | "note"
+
+export type Activity = {
+  id: string
+  workspace_id: string
+  lead_id: string
+  author_id: string
+  type: ActivityType
+  description: string
+  occurred_at: string
+  created_at: string
+}

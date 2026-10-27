@@ -1,10 +1,21 @@
+import Link from "next/link"
+
+import { Logo } from "@/components/layout/logo"
+import { Button } from "@/components/ui/button"
 import { siteConfig } from "@/lib/config/site"
 
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-5xl font-bold tracking-tight">{siteConfig.name}</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
+      <Logo className="text-lg" />
+      <h1 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
+        Organize suas vendas sem complicação
+      </h1>
       <p className="max-w-xl text-base text-muted-foreground">{siteConfig.description}</p>
+      <Button asChild size="lg">
+        {/* Provisório até as telas de autenticação (M2). */}
+        <Link href="/acme-vendas/dashboard">Ver demonstração</Link>
+      </Button>
     </main>
   )
 }
