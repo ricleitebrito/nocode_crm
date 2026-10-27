@@ -1,0 +1,10 @@
+node_modules
+.next
+package-lock.json
+types/database.ts
+components/ui
+.claude
+.cursor
+.mcp.json
+docs
+*.md

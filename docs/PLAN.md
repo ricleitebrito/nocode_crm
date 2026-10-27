@@ -33,17 +33,17 @@ O projeto é construído em **duas fases**:
 **Objetivo:** repositório inicializado com a stack base configurada e pronto para desenvolvimento.
 
 **Entregas:**
-- [ ] `git init`, `.gitignore` (incluindo `.env.local`) e repositório no GitHub
-- [ ] Next.js 14 (App Router) + React 18 + TypeScript 5 com `strict: true`
-- [ ] Tailwind CSS configurado
-- [ ] shadcn/ui inicializado (`components.json`, `components/ui/`)
-- [ ] ESLint + Prettier (com plugin de ordenação de classes Tailwind)
-- [ ] Estrutura de pastas do CLAUDE.md §3 criada (`app/`, `components/`, `lib/`, `actions/`, `types/`, `supabase/`, `emails/`, `hooks/`)
-- [ ] `lib/utils.ts` com `cn()`, `formatCurrency()` (BRL, a partir de centavos) e `formatDate()` (`dd/MM/yyyy`, `America/Sao_Paulo`)
-- [ ] `lib/config/site.ts` com nome do produto (NoCode CRM), URLs e metadados
-- [ ] `lib/config/plans.ts` com limites Free/Pro (2 colaboradores, 50 leads / ilimitado, R$ 49)
-- [ ] `.env.example` com todas as variáveis do CLAUDE.md §5
-- [ ] `npm run dev`, `npm run lint` e `npm run build` funcionando
+- [ ] `git init`, `.gitignore` (incluindo `.env.local`) e repositório no GitHub _(git local ok; falta criar o remoto no GitHub)_
+- [x] Next.js 14 (App Router) + React 18 + TypeScript 5 com `strict: true`
+- [x] Tailwind CSS configurado
+- [x] shadcn/ui inicializado (`components.json`, `components/ui/`)
+- [x] ESLint + Prettier (com plugin de ordenação de classes Tailwind)
+- [x] Estrutura de pastas do CLAUDE.md §3 criada (`app/`, `components/`, `lib/`, `actions/`, `types/`, `supabase/`, `emails/`, `hooks/`)
+- [x] `lib/utils.ts` com `cn()`, `formatCurrency()` (BRL, a partir de centavos) e `formatDate()` (`dd/MM/yyyy`, `America/Sao_Paulo`)
+- [x] `lib/config/site.ts` com nome do produto (NoCode CRM), URLs e metadados
+- [x] `lib/config/plans.ts` com limites Free/Pro (2 colaboradores, 50 leads / ilimitado, R$ 49)
+- [x] `.env.example` com todas as variáveis do CLAUDE.md §5
+- [x] `npm run dev`, `npm run lint` e `npm run build` funcionando
 
 **Commit final:** `chore: configura projeto Next.js com Tailwind, shadcn/ui e TypeScript`
 
