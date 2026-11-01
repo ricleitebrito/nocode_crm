@@ -60,12 +60,17 @@ export type InvitationDetails = Invitation & {
   workspace: Pick<Workspace, "id" | "name" | "slug">
 }
 
+/** Membro do workspace com perfil (para selects de responsável e telas de time). */
+export type MemberWithProfile = Profile & {
+  role: MemberRole
+}
+
 /** Workspace com o papel do usuário atual nele. */
 export type WorkspaceWithRole = Workspace & {
   role: MemberRole
 }
 
-/** Status provisório — a validar no M3 (não definido no PRD). */
+/** Ciclo de qualificação do lead (o PRD não define a lista; ver `lib/config/lead-status.ts`). */
 export type LeadStatus = "new" | "contacted" | "qualified" | "unqualified" | "customer"
 
 export type Lead = {
@@ -80,6 +85,11 @@ export type Lead = {
   owner_id: string | null
   created_at: string
   updated_at: string
+}
+
+/** Lead com o perfil do responsável, para listagem e detalhe. */
+export type LeadWithOwner = Lead & {
+  owner: Profile | null
 }
 
 export type Deal = {

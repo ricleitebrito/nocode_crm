@@ -102,17 +102,17 @@ O projeto é construído em **duas fases**:
 **Objetivo:** CRUD de leads completo sobre dados mockados, com listagem, filtros e detalhe.
 
 **Entregas:**
-- [ ] Mock de ~30 leads em `lib/mocks/leads.ts` + `lib/data/leads.ts` (`getLeads`, `getLeadById`)
-- [ ] `actions/leads.ts` (`createLead`, `updateLead`, `deleteLead`) operando nos mocks
-- [ ] Schema zod `lib/validations/lead.ts` (nome, e-mail, telefone, empresa, cargo, status, responsável)
-- [ ] Listagem em tabela (`components/leads/leads-table.tsx`) com badge de status
-- [ ] Busca por nome/e-mail/empresa
-- [ ] Filtros por status, responsável e intervalo de data, refletidos na URL (`searchParams`)
-- [ ] Paginação
-- [ ] Dialog/Sheet "Novo lead" e "Editar lead"
-- [ ] Confirmação de exclusão (`AlertDialog`) + toast
-- [ ] Página `leads/[leadId]` com perfil completo e área reservada para timeline
-- [ ] Estados loading, vazio ("Nenhum lead ainda — Cadastrar lead") e erro
+- [x] Mock de ~30 leads em `lib/mocks/leads.ts` + `lib/data/leads.ts` (`getLeads`, `getLeadById`)
+- [x] `actions/leads.ts` (`createLead`, `updateLead`, `deleteLead`) operando nos mocks
+- [x] Schema zod `lib/validations/lead.ts` (nome, e-mail, telefone, empresa, cargo, status, responsável)
+- [x] Listagem em tabela (`components/leads/leads-table.tsx`) com badge de status
+- [x] Busca por nome/e-mail/empresa
+- [x] Filtros por status, responsável e intervalo de data, refletidos na URL (`searchParams`)
+- [x] Paginação
+- [x] Dialog/Sheet "Novo lead" e "Editar lead"
+- [x] Confirmação de exclusão (`AlertDialog`) + toast
+- [x] Página `leads/[leadId]` com perfil completo e área reservada para timeline
+- [x] Estados loading, vazio ("Nenhum lead ainda — Cadastrar lead") e erro
 
 **Commit final:** `feat: adiciona listagem, filtros e cadastro de leads com dados mockados`
 

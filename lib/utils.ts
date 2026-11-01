@@ -35,3 +35,39 @@ export function getInitials(name: string): string {
   const last = parts.length > 1 ? parts[parts.length - 1][0] : ""
   return (first + last).toUpperCase()
 }
+
+const dateKeyFormatter = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "America/Sao_Paulo",
+})
+
+/** Dia civil em São Paulo no formato `yyyy-MM-dd` (para comparar com `<input type="date">`). */
+export function toDateKey(date: Date | string): string {
+  return dateKeyFormatter.format(typeof date === "string" ? new Date(date) : date)
+}
+
+const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "America/Sao_Paulo",
+})
+
+/** Formata data e hora como `dd/MM/yyyy HH:mm` no fuso America/Sao_Paulo. */
+export function formatDateTime(date: Date | string): string {
+  return dateTimeFormatter.format(typeof date === "string" ? new Date(date) : date)
+}
+
+/** Formata telefone BR com 10/11 dígitos: "11987654321" → "(11) 98765-4321". Outros formatos ficam como estão. */
+export function formatPhone(value: string): string {
+  const digits = value.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "")
+  if (digits.length === 11)
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`
+  if (digits.length === 10)
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
+  return value.trim()
+}
