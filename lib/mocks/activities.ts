@@ -5,9 +5,15 @@ import type { Activity, ActivityType, Lead } from "@/types/domain"
 type Template = [type: ActivityType, description: string]
 
 const templates: Template[] = [
-  ["call", "Primeiro contato por telefone. Demonstrou interesse e pediu mais detalhes sobre os planos."],
+  [
+    "call",
+    "Primeiro contato por telefone. Demonstrou interesse e pediu mais detalhes sobre os planos.",
+  ],
   ["email", "Enviada apresentação comercial com casos de uso do segmento."],
-  ["meeting", "Reunião de diagnóstico por vídeo: mapeamos o processo atual de vendas e os gargalos."],
+  [
+    "meeting",
+    "Reunião de diagnóstico por vídeo: mapeamos o processo atual de vendas e os gargalos.",
+  ],
   ["note", "Decisor é o sócio; orçamento definido só no início do próximo mês."],
   ["call", "Retorno sobre a proposta. Pediu condição especial para pagamento anual."],
   ["email", "Proposta revisada enviada com desconto de 10% no plano anual."],

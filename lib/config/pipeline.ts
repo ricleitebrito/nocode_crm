@@ -62,3 +62,26 @@ export function getPipelineStage(key: PipelineStageKey): PipelineStage {
   if (!stage) throw new Error(`Etapa de pipeline desconhecida: ${key}`)
   return stage
 }
+
+/** Prazos que vencem em até N dias contam como "próximos" (destaque `--warning`). */
+export const DUE_SOON_DAYS = 3
+
+export type DealDueStatus = "overdue" | "today" | "soon" | "later" | "none"
+
+/**
+ * Situação do prazo de um negócio em relação a `todayKey` (`yyyy-MM-dd` em São Paulo).
+ * Negócios fechados (ganho/perdido) não têm prazo pendente.
+ */
+export function getDealDueStatus(
+  dueDate: string | null,
+  stage: PipelineStageKey,
+  todayKey: string,
+): DealDueStatus {
+  if (!dueDate || getPipelineStage(stage).isClosed) return "none"
+  const days = Math.round(
+    (Date.parse(`${dueDate}T00:00:00Z`) - Date.parse(`${todayKey}T00:00:00Z`)) / 86_400_000,
+  )
+  if (days < 0) return "overdue"
+  if (days === 0) return "today"
+  return days <= DUE_SOON_DAYS ? "soon" : "later"
+}

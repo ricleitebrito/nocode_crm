@@ -4,7 +4,7 @@ import { mockLeads } from "@/lib/mocks/leads"
 import { mockProfiles } from "@/lib/mocks/users"
 import { toDateKey } from "@/lib/utils"
 import { LEADS_PAGE_SIZE, NO_OWNER_FILTER, type LeadFilters } from "@/lib/validations/lead"
-import type { Lead, LeadWithOwner } from "@/types/domain"
+import type { Lead, LeadSummary, LeadWithOwner } from "@/types/domain"
 
 export type LeadsPage = {
   items: LeadWithOwner[]
@@ -62,6 +62,14 @@ export async function getLeads(workspaceId: string, filters: LeadFilters = {}): 
 /** Quantidade de leads do workspace (para estado vazio e limite do plano). */
 export async function countLeads(workspaceId: string): Promise<number> {
   return mockLeads.filter((lead) => lead.workspace_id === workspaceId).length
+}
+
+/** Todos os leads do workspace em forma resumida, por nome (para o select do negócio). */
+export async function getLeadOptions(workspaceId: string): Promise<LeadSummary[]> {
+  return mockLeads
+    .filter((lead) => lead.workspace_id === workspaceId)
+    .map(({ id, name, company }) => ({ id, name, company }))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
 }
 
 /** Lead pelo id, apenas se pertencer ao workspace; caso contrário `null`. */

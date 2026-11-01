@@ -83,9 +83,7 @@ export async function deleteActivity(
   if (!workspace) return { ok: false, error: "Você não tem acesso a este workspace." }
 
   await simulateLatency()
-  const index = mockActivities.findIndex(
-    (a) => a.id === id.data && a.workspace_id === workspace.id,
-  )
+  const index = mockActivities.findIndex((a) => a.id === id.data && a.workspace_id === workspace.id)
   if (index === -1) return { ok: false, error: ACTIVITY_NOT_FOUND }
 
   const activity = mockActivities[index]

@@ -145,17 +145,17 @@ O projeto é construído em **duas fases**:
 **Objetivo:** board Kanban com drag-and-drop funcional em estado local.
 
 **Entregas:**
-- [ ] Mock de negócios + `lib/data/deals.ts` (`getDealsByWorkspace`)
-- [ ] `actions/deals.ts` (`createDeal`, `updateDeal`, `moveDeal`, `deleteDeal`) operando nos mocks
-- [ ] Schema zod `lib/validations/deal.ts` (título, valor, lead, responsável, prazo)
-- [ ] `components/pipeline/board.tsx` com rolagem horizontal sobre fundo `--muted`
-- [ ] `components/pipeline/column.tsx` (~300px) com bolinha/faixa da cor da etapa, contagem e total em R$
-- [ ] `components/pipeline/deal-card.tsx` com título, valor (`tabular-nums`), lead, avatar do responsável e prazo (cor `--warning` se próximo/atrasado)
-- [ ] Drag-and-drop com @dnd-kit entre colunas e reordenação dentro da coluna (`position`)
-- [ ] Suporte a teclado (`KeyboardSensor`) e `DragOverlay` com `shadow-md`
-- [ ] Atualização otimista + chamada a `moveDeal`, com rollback e toast em caso de erro
-- [ ] Dialog "Novo negócio" e edição ao clicar no card
-- [ ] Filtro por responsável no header do pipeline
+- [x] Mock de negócios + `lib/data/deals.ts` (`getDealsByWorkspace`)
+- [x] `actions/deals.ts` (`createDeal`, `updateDeal`, `moveDeal`, `deleteDeal`) operando nos mocks
+- [x] Schema zod `lib/validations/deal.ts` (título, valor, lead, responsável, prazo)
+- [x] `components/pipeline/board.tsx` com rolagem horizontal sobre fundo `--muted`
+- [x] `components/pipeline/column.tsx` (~300px) com bolinha/faixa da cor da etapa, contagem e total em R$
+- [x] `components/pipeline/deal-card.tsx` com título, valor (`tabular-nums`), lead, avatar do responsável e prazo (cor `--warning` se próximo/atrasado)
+- [x] Drag-and-drop com @dnd-kit entre colunas e reordenação dentro da coluna (`position`)
+- [x] Suporte a teclado (`KeyboardSensor`) e `DragOverlay` com `shadow-md`
+- [x] Atualização otimista + chamada a `moveDeal`, com rollback e toast em caso de erro
+- [x] Dialog "Novo negócio" e edição ao clicar no card
+- [x] Filtro por responsável no header do pipeline
 
 **Commit final:** `feat: adiciona pipeline Kanban com drag-and-drop`
 

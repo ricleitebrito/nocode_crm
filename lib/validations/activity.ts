@@ -20,19 +20,17 @@ export const activityFormSchema = z.object({
     .trim()
     .min(1, "Descreva a atividade.")
     .max(2000, "A descrição deve ter no máximo 2000 caracteres."),
-  occurredAt: z
-    .string({ required_error: "Informe a data e a hora." })
-    .superRefine((value, ctx) => {
-      const date = fromDateTimeLocalValue(value)
-      if (Number.isNaN(date.getTime()) || date < MIN_DATE) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe uma data e hora válidas." })
-      } else if (date.getTime() > Date.now() + FUTURE_TOLERANCE_MS) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "A data não pode estar no futuro.",
-        })
-      }
-    }),
+  occurredAt: z.string({ required_error: "Informe a data e a hora." }).superRefine((value, ctx) => {
+    const date = fromDateTimeLocalValue(value)
+    if (Number.isNaN(date.getTime()) || date < MIN_DATE) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Informe uma data e hora válidas." })
+    } else if (date.getTime() > Date.now() + FUTURE_TOLERANCE_MS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "A data não pode estar no futuro.",
+      })
+    }
+  }),
 })
 
 export type ActivityFormValues = z.infer<typeof activityFormSchema>

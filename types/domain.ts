@@ -101,9 +101,19 @@ export type Deal = {
   stage: PipelineStageKey
   position: number
   owner_id: string | null
+  /** Prazo como dia civil `yyyy-MM-dd` (coluna `date` no Postgres). */
   due_date: string | null
   created_at: string
   updated_at: string
+}
+
+/** Resumo do lead exibido no card do negócio e nos selects. */
+export type LeadSummary = Pick<Lead, "id" | "name" | "company">
+
+/** Negócio com lead e responsável, para o Kanban. */
+export type DealWithRelations = Deal & {
+  lead: LeadSummary | null
+  owner: Profile | null
 }
 
 export type ActivityType = "call" | "email" | "meeting" | "note"

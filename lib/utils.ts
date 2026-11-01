@@ -103,3 +103,38 @@ export function formatPhone(value: string): string {
     return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`
   return value.trim()
 }
+
+const centsInputFormatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+/** Centavos como texto de input, sem símbolo (ex.: 123456 → "1.234,56"). */
+export function formatCentsInput(cents: number): string {
+  return centsInputFormatter.format(cents / 100)
+}
+
+/**
+ * Converte um valor digitado em reais para centavos. Aceita "1.234,56", "1234,5",
+ * "R$ 1.500" e "1500.50". Retorna `null` se não for um número válido.
+ */
+export function parseCurrencyToCents(input: string): number | null {
+  let value = input.replace(/R\$/gi, "").replace(/\s/g, "")
+  if (!value || !/^\d[\d.,]*$/.test(value)) return null
+  if (value.includes(",")) {
+    // Formato brasileiro: ponto é milhar, vírgula é decimal.
+    if (value.indexOf(",") !== value.lastIndexOf(",")) return null
+    value = value.replace(/\./g, "").replace(",", ".")
+  } else if (!/^\d+\.\d{1,2}$/.test(value)) {
+    // Sem vírgula: ponto só é decimal com 1–2 casas ("1500.5"); senão é milhar ("1.500").
+    value = value.replace(/\./g, "")
+  }
+  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null
+  return Math.round(Number(value) * 100)
+}
+
+/** Formata um dia civil `yyyy-MM-dd` como dd/MM/yyyy (sem conversão de fuso). */
+export function formatDateKey(dateKey: string): string {
+  const [year, month, day] = dateKey.split("-")
+  return `${day}/${month}/${year}`
+}

@@ -60,7 +60,8 @@ export function DeleteLeadDialog({
           <AlertDialogTitle>Excluir lead?</AlertDialogTitle>
           <AlertDialogDescription>
             <strong className="font-medium text-foreground">{lead.name}</strong> será excluído
-            permanentemente, junto com o histórico de atividades. Essa ação não pode ser desfeita.
+            permanentemente, junto com o histórico de atividades e os negócios dele. Essa ação não
+            pode ser desfeita.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
