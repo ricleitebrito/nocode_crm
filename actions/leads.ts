@@ -80,6 +80,7 @@ function toLeadFields(values: LeadFormValues) {
 function revalidateLeads(slug: string, leadId?: string) {
   revalidatePath(`/${slug}/leads`)
   revalidatePath(`/${slug}/pipeline`)
+  revalidatePath(`/${slug}/dashboard`)
   if (leadId) revalidatePath(`/${slug}/leads/${leadId}`)
 }
 

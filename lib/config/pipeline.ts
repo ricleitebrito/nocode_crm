@@ -66,6 +66,16 @@ export function getPipelineStage(key: PipelineStageKey): PipelineStage {
 /** Prazos que vencem em até N dias contam como "próximos" (destaque `--warning`). */
 export const DUE_SOON_DAYS = 3
 
+/** Janela da lista "Meus negócios com prazo próximo" do dashboard (além dos atrasados). */
+export const UPCOMING_DEALS_DAYS = 7
+
+/** Dias de `todayKey` até `dueDate` (ambos `yyyy-MM-dd`); negativo = atrasado. */
+export function daysUntil(dueDate: string, todayKey: string): number {
+  return Math.round(
+    (Date.parse(`${dueDate}T00:00:00Z`) - Date.parse(`${todayKey}T00:00:00Z`)) / 86_400_000,
+  )
+}
+
 export type DealDueStatus = "overdue" | "today" | "soon" | "later" | "none"
 
 /**
@@ -78,9 +88,7 @@ export function getDealDueStatus(
   todayKey: string,
 ): DealDueStatus {
   if (!dueDate || getPipelineStage(stage).isClosed) return "none"
-  const days = Math.round(
-    (Date.parse(`${dueDate}T00:00:00Z`) - Date.parse(`${todayKey}T00:00:00Z`)) / 86_400_000,
-  )
+  const days = daysUntil(dueDate, todayKey)
   if (days < 0) return "overdue"
   if (days === 0) return "today"
   return days <= DUE_SOON_DAYS ? "soon" : "later"

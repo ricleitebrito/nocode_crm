@@ -91,6 +91,7 @@ function renumber(column: Deal[]) {
 
 function revalidatePipeline(slug: string) {
   revalidatePath(`/${slug}/pipeline`)
+  revalidatePath(`/${slug}/dashboard`)
 }
 
 export async function createDeal(

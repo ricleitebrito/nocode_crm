@@ -168,12 +168,12 @@ O projeto é construído em **duas fases**:
 **Objetivo:** painel de métricas de vendas calculadas a partir dos mocks.
 
 **Entregas:**
-- [ ] `lib/data/dashboard.ts` (`getDashboardMetrics`, `getFunnelData`, `getUpcomingDeals`)
-- [ ] Cards: total de leads, negócios abertos, valor total do pipeline, taxa de conversão
-- [ ] Gráfico de funil por etapa com Recharts (cores das etapas), em componente client
-- [ ] Lista "Meus negócios com prazo próximo" (próximos 7 dias + atrasados destacados)
-- [ ] Skeletons para cards e gráfico
-- [ ] Estado vazio para workspace sem dados (CTA para cadastrar lead)
+- [x] `lib/data/dashboard.ts` (`getDashboardMetrics`, `getFunnelData`, `getUpcomingDeals`)
+- [x] Cards: total de leads, negócios abertos, valor total do pipeline, taxa de conversão
+- [x] Gráfico de funil por etapa com Recharts (cores das etapas), em componente client
+- [x] Lista "Meus negócios com prazo próximo" (próximos 7 dias + atrasados destacados)
+- [x] Skeletons para cards e gráfico
+- [x] Estado vazio para workspace sem dados (CTA para cadastrar lead)
 
 **Commit final:** `feat: adiciona dashboard com métricas e funil de vendas`
 
