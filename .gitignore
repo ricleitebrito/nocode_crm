@@ -30,3 +30,6 @@ yarn-error.log*
 
 # configurações locais do Claude Code
 .claude/settings.local.json
+
+# estado do ambiente local (skill iniciar-app)
+.claude/run/
