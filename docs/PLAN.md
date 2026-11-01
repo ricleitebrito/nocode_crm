@@ -81,15 +81,15 @@ O projeto é construído em **duas fases**:
 **Objetivo:** fluxo de login, cadastro e convite navegável (sem autenticação real).
 
 **Entregas:**
-- [ ] Layout `app/(auth)/layout.tsx` centralizado com logo
-- [ ] `/login` — e-mail/senha + aba/opção "Entrar com link mágico"
-- [ ] `/signup` — nome, e-mail, senha
-- [ ] Tela de recuperar senha e de "verifique seu e-mail"
-- [ ] `/invite/[token]` — aceitar convite (estados: válido, expirado, já aceito)
-- [ ] Tela de onboarding "Criar seu primeiro workspace" (nome → slug gerado)
-- [ ] Schemas zod em `lib/validations/auth.ts` e `lib/validations/workspace.ts`
-- [ ] Formulários com react-hook-form + zod, mensagens de erro em pt-BR
-- [ ] Submit simulado redirecionando para `/[workspaceSlug]/dashboard`
+- [x] Layout `app/(auth)/layout.tsx` centralizado com logo
+- [x] `/login` — e-mail/senha + aba/opção "Entrar com link mágico"
+- [x] `/signup` — nome, e-mail, senha
+- [x] Tela de recuperar senha e de "verifique seu e-mail"
+- [x] `/invite/[token]` — aceitar convite (estados: válido, expirado, já aceito)
+- [x] Tela de onboarding "Criar seu primeiro workspace" (nome → slug gerado)
+- [x] Schemas zod em `lib/validations/auth.ts` e `lib/validations/workspace.ts`
+- [x] Formulários com react-hook-form + zod, mensagens de erro em pt-BR
+- [x] Submit simulado redirecionando para `/[workspaceSlug]/dashboard`
 
 **Commit final:** `feat: adiciona telas de login, cadastro, convite e criação de workspace`
 

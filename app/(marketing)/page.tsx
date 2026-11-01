@@ -12,10 +12,15 @@ export default function HomePage() {
         Organize suas vendas sem complicação
       </h1>
       <p className="max-w-xl text-base text-muted-foreground">{siteConfig.description}</p>
-      <Button asChild size="lg">
-        {/* Provisório até as telas de autenticação (M2). */}
-        <Link href="/acme-vendas/dashboard">Ver demonstração</Link>
-      </Button>
+      {/* Landing completa no M8. */}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button asChild size="lg">
+          <Link href="/signup">Começar grátis</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/login">Entrar</Link>
+        </Button>
+      </div>
     </main>
   )
 }

@@ -31,6 +31,17 @@ export const mockWorkspaces: Workspace[] = [
     subscription_status: null,
     created_at: "2026-06-20T12:00:00.000Z",
   },
+  {
+    // Workspace do qual o usuário mockado ainda não é membro (alvo dos convites).
+    id: "ws-4",
+    name: "Loja Horizonte",
+    slug: "loja-horizonte",
+    plan: "free",
+    stripe_customer_id: null,
+    stripe_subscription_id: null,
+    subscription_status: null,
+    created_at: "2026-08-10T12:00:00.000Z",
+  },
 ]
 
 export const mockWorkspaceMembers: WorkspaceMember[] = [
@@ -69,5 +80,11 @@ export const mockWorkspaceMembers: WorkspaceMember[] = [
     user_id: "user-1",
     role: "admin",
     created_at: "2026-06-20T12:00:00.000Z",
+  },
+  {
+    workspace_id: "ws-4",
+    user_id: "user-3",
+    role: "admin",
+    created_at: "2026-08-10T12:00:00.000Z",
   },
 ]

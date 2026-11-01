@@ -21,3 +21,14 @@ export async function getWorkspaceBySlug(
   const workspaces = await getWorkspacesForUser(userId)
   return workspaces.find((w) => w.slug === slug) ?? null
 }
+
+/** Para onde levar o usuário após entrar: primeiro workspace dele ou o onboarding. */
+export async function getPostLoginPath(userId: string): Promise<string> {
+  const [first] = await getWorkspacesForUser(userId)
+  return first ? `/${first.slug}/dashboard` : "/onboarding"
+}
+
+/** Se o slug já está em uso por algum workspace (de qualquer usuário). */
+export async function isWorkspaceSlugTaken(slug: string): Promise<boolean> {
+  return mockWorkspaces.some((w) => w.slug === slug)
+}

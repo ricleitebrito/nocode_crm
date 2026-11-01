@@ -2,7 +2,6 @@
 
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react"
 import Link from "next/link"
-import { toast } from "sonner"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -63,9 +62,12 @@ export function UserMenu({ user, workspaceSlug, collapsed = false }: UserMenuPro
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => toast.info("O login real chega na fase de backend.")}>
-          <LogOut />
-          Sair
+        {/* Fase 1: apenas navega para o login; o logout real chega no M11. */}
+        <DropdownMenuItem asChild>
+          <Link href="/login">
+            <LogOut />
+            Sair
+          </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

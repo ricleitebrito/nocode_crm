@@ -40,6 +40,26 @@ export type WorkspaceMember = {
   created_at: string
 }
 
+export type Invitation = {
+  id: string
+  workspace_id: string
+  email: string
+  role: MemberRole
+  token: string
+  expires_at: string
+  accepted_at: string | null
+  created_at: string
+}
+
+/** Situação de um convite, derivada de `expires_at` e `accepted_at`. */
+export type InvitationStatus = "valid" | "expired" | "accepted"
+
+/** Convite com o workspace de destino, para a tela de aceite. */
+export type InvitationDetails = Invitation & {
+  status: InvitationStatus
+  workspace: Pick<Workspace, "id" | "name" | "slug">
+}
+
 /** Workspace com o papel do usuário atual nele. */
 export type WorkspaceWithRole = Workspace & {
   role: MemberRole
