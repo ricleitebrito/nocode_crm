@@ -1,6 +1,7 @@
+import { sharedMock } from "@/lib/mocks/store"
 import type { Workspace, WorkspaceMember } from "@/types/domain"
 
-export const mockWorkspaces: Workspace[] = [
+export const mockWorkspaces = sharedMock<Workspace[]>("workspaces", () => [
   {
     id: "ws-1",
     name: "Acme Vendas",
@@ -42,9 +43,9 @@ export const mockWorkspaces: Workspace[] = [
     subscription_status: null,
     created_at: "2026-08-10T12:00:00.000Z",
   },
-]
+])
 
-export const mockWorkspaceMembers: WorkspaceMember[] = [
+export const mockWorkspaceMembers = sharedMock<WorkspaceMember[]>("workspaceMembers", () => [
   {
     workspace_id: "ws-1",
     user_id: "user-1",
@@ -87,4 +88,4 @@ export const mockWorkspaceMembers: WorkspaceMember[] = [
     role: "admin",
     created_at: "2026-08-10T12:00:00.000Z",
   },
-]
+])

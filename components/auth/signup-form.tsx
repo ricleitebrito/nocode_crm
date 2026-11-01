@@ -57,7 +57,7 @@ export function SignupForm({ next, defaultEmail = "" }: SignupFormProps) {
             <FormItem>
               <FormLabel>Nome completo</FormLabel>
               <FormControl>
-                <Input autoComplete="name" placeholder="Ana Souza" {...field} />
+                <Input autoComplete="name" placeholder="Como você se chama?" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

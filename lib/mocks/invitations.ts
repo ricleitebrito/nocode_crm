@@ -1,3 +1,4 @@
+import { sharedMock } from "@/lib/mocks/store"
 import type { Invitation } from "@/types/domain"
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -6,7 +7,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * Convites mockados. Tokens legíveis para facilitar o teste manual de cada estado:
  * `/invite/convite-valido`, `/invite/convite-expirado` e `/invite/convite-aceito`.
  */
-export const mockInvitations: Invitation[] = [
+export const mockInvitations = sharedMock<Invitation[]>("invitations", () => [
   {
     id: "inv-1",
     workspace_id: "ws-4",
@@ -38,4 +39,4 @@ export const mockInvitations: Invitation[] = [
     accepted_at: "2026-01-15T12:00:00.000Z",
     created_at: "2026-01-15T11:00:00.000Z",
   },
-]
+])
