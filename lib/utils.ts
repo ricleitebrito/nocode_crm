@@ -62,6 +62,38 @@ export function formatDateTime(date: Date | string): string {
   return dateTimeFormatter.format(typeof date === "string" ? new Date(date) : date)
 }
 
+/**
+ * Offset fixo de America/Sao_Paulo: o Brasil não adota horário de verão desde 2019.
+ * Usado para converter o valor de `<input type="datetime-local">` (sem fuso).
+ */
+const SAO_PAULO_OFFSET = "-03:00"
+
+const dateTimeLocalFormatter = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "America/Sao_Paulo",
+})
+
+/** Data/hora em São Paulo no formato `yyyy-MM-ddTHH:mm` (valor de `<input type="datetime-local">`). */
+export function toDateTimeLocalValue(date: Date | string): string {
+  const parts = Object.fromEntries(
+    dateTimeLocalFormatter
+      .formatToParts(typeof date === "string" ? new Date(date) : date)
+      .map((p) => [p.type, p.value]),
+  )
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`
+}
+
+/** Converte `yyyy-MM-ddTHH:mm` (horário de São Paulo) em `Date`. Inválido → `Invalid Date`. */
+export function fromDateTimeLocalValue(value: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return new Date(Number.NaN)
+  return new Date(`${value}:00${SAO_PAULO_OFFSET}`)
+}
+
 /** Formata telefone BR com 10/11 dígitos: "11987654321" → "(11) 98765-4321". Outros formatos ficam como estão. */
 export function formatPhone(value: string): string {
   const digits = value.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "")

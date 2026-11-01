@@ -8,6 +8,7 @@ import { countLeads } from "@/lib/data/leads"
 import { getWorkspaceMembers } from "@/lib/data/members"
 import { getCurrentUser } from "@/lib/data/users"
 import { getWorkspaceBySlug } from "@/lib/data/workspaces"
+import { mockActivities } from "@/lib/mocks/activities"
 import { simulateLatency } from "@/lib/mocks/latency"
 import { mockLeads } from "@/lib/mocks/leads"
 import { leadFormSchema, type LeadFormValues } from "@/lib/validations/lead"
@@ -152,6 +153,10 @@ export async function deleteLead(workspaceSlug: string, leadId: string): Promise
   if (index === -1) return { ok: false, error: NOT_FOUND }
 
   mockLeads.splice(index, 1)
+  // Na Fase 2 isto vira `on delete cascade` na FK `activities.lead_id`.
+  for (let i = mockActivities.length - 1; i >= 0; i--) {
+    if (mockActivities[i].lead_id === id.data) mockActivities.splice(i, 1)
+  }
 
   revalidateLeads(workspace.slug, id.data)
   return { ok: true, data: undefined }

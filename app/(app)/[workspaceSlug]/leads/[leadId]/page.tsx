@@ -3,7 +3,6 @@ import {
   Briefcase,
   Building2,
   CalendarPlus,
-  History,
   Mail,
   Phone,
   RefreshCw,
@@ -13,10 +12,11 @@ import {
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 
+import { LeadActivities, LeadActivitiesSkeleton } from "@/components/activities/lead-activities"
 import { LeadDetailActions } from "@/components/leads/lead-detail-actions"
 import { LeadStatusBadge } from "@/components/leads/lead-status-badge"
-import { EmptyState } from "@/components/shared/empty-state"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { getLeadById } from "@/lib/data/leads"
@@ -34,7 +34,7 @@ async function loadLead(params: LeadPageProps["params"]) {
   const workspace = await getWorkspaceBySlug(user.id, params.workspaceSlug)
   if (!workspace) return null
   const lead = await getLeadById(workspace.id, params.leadId)
-  return lead ? { workspace, lead } : null
+  return lead ? { user, workspace, lead } : null
 }
 
 export async function generateMetadata({ params }: LeadPageProps): Promise<Metadata> {
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: LeadPageProps): Promise<Metad
 export default async function LeadPage({ params }: LeadPageProps) {
   const data = await loadLead(params)
   if (!data) notFound()
-  const { workspace, lead } = data
+  const { user, workspace, lead } = data
   const members = await getWorkspaceMembers(workspace.id)
   const subtitle = [lead.job_title, lead.company].filter(Boolean).join(" · ")
 
@@ -123,19 +123,9 @@ export default async function LeadPage({ params }: LeadPageProps) {
           </CardContent>
         </Card>
 
-        {/* Área reservada para a timeline de atividades (M4). */}
-        <Card className="shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-base">Atividades</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <EmptyState
-              icon={History}
-              title="Nenhuma atividade registrada"
-              description="Ligações, e-mails, reuniões e notas sobre este lead vão aparecer aqui em ordem cronológica."
-            />
-          </CardContent>
-        </Card>
+        <Suspense fallback={<LeadActivitiesSkeleton />}>
+          <LeadActivities workspace={workspace} leadId={lead.id} currentUserId={user.id} />
+        </Suspense>
       </div>
     </div>
   )

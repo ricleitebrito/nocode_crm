@@ -125,14 +125,14 @@ O projeto é construído em **duas fases**:
 **Objetivo:** registro de atividades e timeline cronológica na página do lead.
 
 **Entregas:**
-- [ ] Mock de atividades + `lib/data/activities.ts` (`getActivitiesByLead`)
-- [ ] `actions/activities.ts` (`createActivity`, `deleteActivity`) operando nos mocks
-- [ ] Schema zod `lib/validations/activity.ts` (tipo, descrição, data)
-- [ ] Formulário de nova atividade com seletor de tipo (Ligação, E-mail, Reunião, Nota)
-- [ ] `components/activities/activity-timeline.tsx` ordenada por `occurred_at` desc
-- [ ] Ícones por tipo: `Phone`, `Mail`, `CalendarDays`, `StickyNote`
-- [ ] Autor (avatar + nome) e data formatada em cada item
-- [ ] Estado vazio na timeline com CTA "Registrar atividade"
+- [x] Mock de atividades + `lib/data/activities.ts` (`getActivitiesByLead`)
+- [x] `actions/activities.ts` (`createActivity`, `deleteActivity`) operando nos mocks
+- [x] Schema zod `lib/validations/activity.ts` (tipo, descrição, data)
+- [x] Formulário de nova atividade com seletor de tipo (Ligação, E-mail, Reunião, Nota)
+- [x] `components/activities/activity-timeline.tsx` ordenada por `occurred_at` desc
+- [x] Ícones por tipo: `Phone`, `Mail`, `CalendarDays`, `StickyNote`
+- [x] Autor (avatar + nome) e data formatada em cada item
+- [x] Estado vazio na timeline com CTA "Registrar atividade"
 
 **Commit final:** `feat: adiciona registro de atividades e timeline do lead`
 

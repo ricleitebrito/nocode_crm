@@ -1,3 +1,4 @@
+import { LeadActivitiesSkeleton } from "@/components/activities/lead-activities"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -29,14 +30,7 @@ export default function LeadLoading() {
             ))}
           </CardContent>
         </Card>
-        <Card className="shadow-sm">
-          <CardHeader>
-            <Skeleton className="h-5 w-24" />
-          </CardHeader>
-          <CardContent>
-            <Skeleton className="h-48 w-full rounded-lg" />
-          </CardContent>
-        </Card>
+        <LeadActivitiesSkeleton />
       </div>
     </div>
   )

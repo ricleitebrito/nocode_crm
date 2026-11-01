@@ -118,3 +118,8 @@ export type Activity = {
   occurred_at: string
   created_at: string
 }
+
+/** Atividade com o perfil do autor, para a timeline (`null` se o autor saiu do sistema). */
+export type ActivityWithAuthor = Activity & {
+  author: Profile | null
+}
