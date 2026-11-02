@@ -1,6 +1,7 @@
 import "server-only"
 
 import { isUuid } from "@/lib/supabase/errors"
+import { fetchAll } from "@/lib/supabase/fetch-all"
 import { createClient } from "@/lib/supabase/server"
 import { LEADS_PAGE_SIZE, NO_OWNER_FILTER, type LeadFilters } from "@/lib/validations/lead"
 import type { LeadSummary, LeadWithOwner, Profile } from "@/types/domain"
@@ -125,28 +126,22 @@ export async function countLeads(workspaceId: string): Promise<number> {
 
 /** Todos os leads do workspace em forma resumida, por nome (para o select do negócio). */
 export async function getLeadOptions(workspaceId: string): Promise<LeadSummary[]> {
-  const { data, error } = await createClient()
-    .from("leads")
-    .select("id, name, company")
-    .eq("workspace_id", workspaceId)
-  if (error) throw new Error("Não foi possível carregar os leads.", { cause: error })
+  const supabase = createClient()
+  let data: LeadSummary[]
+  try {
+    // Página a página: um select único seria cortado em `max_rows` (1000) sem aviso.
+    data = await fetchAll((from, to) =>
+      supabase
+        .from("leads")
+        .select("id, name, company", { count: "exact" })
+        .eq("workspace_id", workspaceId)
+        .order("id", { ascending: true })
+        .range(from, to),
+    )
+  } catch (error) {
+    throw new Error("Não foi possível carregar os leads.", { cause: error })
+  }
   return data.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-}
-
-/** Resumo (id, nome, empresa) dos leads informados, por id. */
-export async function getLeadSummaries(
-  workspaceId: string,
-  leadIds: string[],
-): Promise<Map<string, LeadSummary>> {
-  const ids = Array.from(new Set(leadIds)).filter(isUuid)
-  if (ids.length === 0) return new Map()
-  const { data, error } = await createClient()
-    .from("leads")
-    .select("id, name, company")
-    .eq("workspace_id", workspaceId)
-    .in("id", ids)
-  if (error) throw new Error("Não foi possível carregar os leads.", { cause: error })
-  return new Map(data.map((lead) => [lead.id, lead]))
 }
 
 /** Lead pelo id, apenas se pertencer ao workspace; caso contrário `null`. */

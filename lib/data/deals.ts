@@ -2,6 +2,7 @@ import "server-only"
 
 import { pipelineStages } from "@/lib/config/pipeline"
 import { isUuid } from "@/lib/supabase/errors"
+import { fetchAll } from "@/lib/supabase/fetch-all"
 import { createClient } from "@/lib/supabase/server"
 import { NO_OWNER_FILTER } from "@/lib/validations/lead"
 import type { Deal, DealWithRelations, LeadSummary, Profile } from "@/types/domain"
@@ -39,24 +40,34 @@ export async function getDealsByWorkspace(
 ): Promise<DealWithRelations[]> {
   if (filters.owner && filters.owner !== NO_OWNER_FILTER && !isUuid(filters.owner)) return []
 
-  let query = createClient()
-    .from("deals")
-    .select(DEAL_WITH_RELATIONS)
-    .eq("workspace_id", workspaceId)
-  if (filters.owner) {
-    query =
-      filters.owner === NO_OWNER_FILTER
-        ? query.is("owner_id", null)
-        : query.eq("owner_id", filters.owner)
+  const supabase = createClient()
+  // Página a página: um select único seria cortado em `max_rows` (1000) sem aviso.
+  // Mesmo desempate da função `move_deal` (position, created_at, id).
+  const fetchPage = (from: number, to: number) => {
+    let query = supabase
+      .from("deals")
+      .select(DEAL_WITH_RELATIONS, { count: "exact" })
+      .eq("workspace_id", workspaceId)
+    if (filters.owner) {
+      query =
+        filters.owner === NO_OWNER_FILTER
+          ? query.is("owner_id", null)
+          : query.eq("owner_id", filters.owner)
+    }
+    return query
+      .order("position", { ascending: true })
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+      .returns<DealRow[]>()
   }
 
-  // Mesmo desempate da função `move_deal` (position, created_at, id).
-  const { data, error } = await query
-    .order("position", { ascending: true })
-    .order("created_at", { ascending: true })
-    .order("id", { ascending: true })
-    .returns<DealRow[]>()
-  if (error) throw new Error("Não foi possível carregar os negócios.", { cause: error })
+  let data: DealRow[]
+  try {
+    data = await fetchAll(fetchPage)
+  } catch (error) {
+    throw new Error("Não foi possível carregar os negócios.", { cause: error })
+  }
 
   return data
     .map(toDealWithRelations)
