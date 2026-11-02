@@ -2,13 +2,14 @@ import { CircleCheck, Clock, LinkIcon, UserPlus } from "lucide-react"
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { signOut } from "@/actions/auth"
 import { AuthCard } from "@/components/auth/auth-card"
 import { AuthLink } from "@/components/auth/auth-link"
 import { AcceptInvitationButton } from "@/components/invitations/accept-invitation-button"
 import { Button } from "@/components/ui/button"
 import { authPath } from "@/lib/auth-paths"
 import { getInvitationByToken } from "@/lib/data/invitations"
-import { getCurrentUser } from "@/lib/data/users"
+import { getOptionalUser } from "@/lib/data/users"
 import { getWorkspaceBySlug } from "@/lib/data/workspaces"
 import { formatDate } from "@/lib/utils"
 import type { MemberRole } from "@/types/domain"
@@ -23,7 +24,7 @@ const roleLabel: Record<MemberRole, string> = {
 export default async function InvitePage({ params }: { params: { token: string } }) {
   const [invitation, user] = await Promise.all([
     getInvitationByToken(params.token),
-    getCurrentUser(),
+    getOptionalUser(),
   ])
 
   if (!invitation) {
@@ -66,7 +67,8 @@ export default async function InvitePage({ params }: { params: { token: string }
   }
 
   if (invitation.status === "accepted") {
-    const isMember = (await getWorkspaceBySlug(user.id, invitation.workspace.slug)) !== null
+    const isMember =
+      user !== null && (await getWorkspaceBySlug(user.id, invitation.workspace.slug)) !== null
     return (
       <AuthCard
         icon={CircleCheck}
@@ -90,8 +92,10 @@ export default async function InvitePage({ params }: { params: { token: string }
   }
 
   const invitePath = `/invite/${encodeURIComponent(invitation.token)}`
-  const isInvitedUser = invitation.email === user.email
-  const switchAccountHref = authPath("/login", { next: invitePath, email: invitation.email })
+  const loginHref = authPath("/login", { next: invitePath, email: invitation.email })
+  const isInvitedUser = user !== null && invitation.email === user.email.toLowerCase()
+  // Trocar de conta: encerra a sessão atual antes de ir ao login (senão o login devolve para cá).
+  const switchAccount = signOut.bind(null, loginHref)
 
   return (
     <AuthCard
@@ -104,12 +108,14 @@ export default async function InvitePage({ params }: { params: { token: string }
         </>
       }
       footer={
-        <p>
-          Ainda não tem conta?{" "}
-          <AuthLink href={authPath("/signup", { next: invitePath, email: invitation.email })}>
-            Criar conta
-          </AuthLink>
-        </p>
+        user ? undefined : (
+          <p>
+            Ainda não tem conta?{" "}
+            <AuthLink href={authPath("/signup", { next: invitePath, email: invitation.email })}>
+              Criar conta
+            </AuthLink>
+          </p>
+        )
       }
     >
       <div className="space-y-4">
@@ -124,12 +130,28 @@ export default async function InvitePage({ params }: { params: { token: string }
           </div>
         </dl>
 
-        {isInvitedUser ? (
+        {!user ? (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Entre com <strong className="text-foreground">{invitation.email}</strong> para aceitar
+              o convite.
+            </p>
+            <Button asChild className="w-full">
+              <Link href={loginHref}>Entrar para aceitar</Link>
+            </Button>
+          </>
+        ) : isInvitedUser ? (
           <>
             <AcceptInvitationButton token={invitation.token} />
-            <p className="text-center text-xs text-muted-foreground">
-              Conectado como {user.email}. <AuthLink href={switchAccountHref}>Não é você?</AuthLink>
-            </p>
+            <form action={switchAccount} className="text-center text-xs text-muted-foreground">
+              Conectado como {user.email}.{" "}
+              <button
+                type="submit"
+                className="rounded-sm font-medium text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                Não é você?
+              </button>
+            </form>
           </>
         ) : (
           <>
@@ -137,9 +159,11 @@ export default async function InvitePage({ params }: { params: { token: string }
               Você está conectado como <strong className="text-foreground">{user.email}</strong>,
               mas este convite foi enviado para outro e-mail.
             </p>
-            <Button asChild className="w-full">
-              <Link href={switchAccountHref}>Entrar com {invitation.email}</Link>
-            </Button>
+            <form action={switchAccount}>
+              <Button type="submit" className="w-full">
+                Entrar com {invitation.email}
+              </Button>
+            </form>
           </>
         )}
       </div>

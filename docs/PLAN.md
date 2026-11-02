@@ -266,14 +266,17 @@ O projeto é construído em **duas fases**:
 
 **Entregas:**
 - [x] `lib/supabase/client.ts`, `server.ts`, `admin.ts` e `middleware.ts` com `@supabase/ssr` + `lib/env.ts` validando variáveis (`feat/supabase-core`)
-- [ ] `middleware.ts` com refresh de sessão e proteção de `(app)` (refresh de sessão já feito em `feat/supabase-core`; falta a proteção)
-- [ ] Login e cadastro com e-mail/senha + magic link + recuperação de senha
-- [ ] Rota de callback de auth e logout
-- [ ] `actions/workspaces.ts` — criar workspace (criador vira admin), slug único
-- [ ] Layout `(app)/[workspaceSlug]` resolve o workspace e valida que o usuário é membro (404 caso contrário)
-- [ ] Workspace switcher lendo os workspaces reais do usuário
-- [ ] Redirecionamento pós-login para o último workspace ou onboarding
-- [ ] Teste manual de isolamento: usuário A não acessa dados do workspace de B
+- [x] `middleware.ts` com refresh de sessão (`getClaims`) e proteção de tudo fora das rotas públicas (`lib/auth-paths.ts`), redirecionando para `/login?next=`
+- [x] Login e cadastro com e-mail/senha + magic link (só contas existentes) + recuperação de senha, com erros do Supabase Auth traduzidos
+- [x] Rota de callback `app/auth/callback` (PKCE `code` e `token_hash`) e logout real no menu do usuário
+- [x] `actions/workspaces.ts` — criar/editar workspace via RLS (criador vira admin por trigger), slug único tratado pelo `23505`
+- [x] Layout `(app)/[workspaceSlug]` resolve o workspace e valida que o usuário é membro (404 caso contrário)
+- [x] Workspace switcher lendo os workspaces reais do usuário
+- [x] Redirecionamento pós-login para o último workspace (cookie `last_workspace`) ou onboarding
+- [x] Teste manual de isolamento: usuário A não acessa dados do workspace de B (sessões reais do seed: 404 em workspace alheio)
+- [ ] Testar no navegador os fluxos por e-mail (confirmação de cadastro, link mágico, recuperação) após liberar `http://localhost:3000/auth/callback` nas Redirect URLs do Supabase
+
+> Transição até a M12/M15: leads, negócios, atividades, membros e convites ainda leem `lib/mocks/`, agora com os mesmos UUIDs do `supabase/seed.sql` — logado como um usuário do seed, as telas mostram os dados equivalentes. Workspaces criados de verdade aparecem vazios nessas telas, e aceitar convite ainda não cria o membro no banco (M15).
 
 **Commit final:** `feat: integra autenticação Supabase e gestão de workspaces`
 

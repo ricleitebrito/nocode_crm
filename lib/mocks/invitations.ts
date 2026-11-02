@@ -10,7 +10,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 export const mockInvitations = sharedMock<Invitation[]>("invitations", () => [
   {
     id: "inv-1",
-    workspace_id: "ws-4",
+    workspace_id: "f81d2eba-153f-4a82-a57d-267af39314f1",
     email: "ana.souza@exemplo.com.br",
     role: "member",
     token: "convite-valido",
@@ -21,7 +21,7 @@ export const mockInvitations = sharedMock<Invitation[]>("invitations", () => [
   },
   {
     id: "inv-2",
-    workspace_id: "ws-4",
+    workspace_id: "f81d2eba-153f-4a82-a57d-267af39314f1",
     email: "ana.souza@exemplo.com.br",
     role: "admin",
     token: "convite-expirado",
@@ -31,7 +31,7 @@ export const mockInvitations = sharedMock<Invitation[]>("invitations", () => [
   },
   {
     id: "inv-3",
-    workspace_id: "ws-1",
+    workspace_id: "79a948e2-6369-4d74-ae16-39c70687458c",
     email: "ana.souza@exemplo.com.br",
     role: "admin",
     token: "convite-aceito",

@@ -2,7 +2,10 @@
 
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react"
 import Link from "next/link"
+import { useTransition } from "react"
+import { toast } from "sonner"
 
+import { signOut } from "@/actions/auth"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
@@ -22,6 +25,19 @@ type UserMenuProps = {
 }
 
 export function UserMenu({ user, workspaceSlug, collapsed = false }: UserMenuProps) {
+  const [isSigningOut, startSignOut] = useTransition()
+
+  function handleSignOut() {
+    startSignOut(async () => {
+      // A action redireciona para o login; o Next aplica a navegação no client.
+      try {
+        await signOut()
+      } catch {
+        toast.error("Não foi possível sair. Tente novamente.")
+      }
+    })
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -67,12 +83,9 @@ export function UserMenu({ user, workspaceSlug, collapsed = false }: UserMenuPro
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {/* Fase 1: apenas navega para o login; o logout real chega no M11. */}
-        <DropdownMenuItem asChild>
-          <Link href="/login">
-            <LogOut />
-            Sair
-          </Link>
+        <DropdownMenuItem disabled={isSigningOut} onSelect={handleSignOut}>
+          <LogOut />
+          {isSigningOut ? "Saindo…" : "Sair"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
