@@ -2,7 +2,12 @@ import "server-only"
 
 import { mockInvitations } from "@/lib/mocks/invitations"
 import { mockWorkspaces } from "@/lib/mocks/workspaces"
-import type { Invitation, InvitationDetails, InvitationStatus } from "@/types/domain"
+import type {
+  Invitation,
+  InvitationDetails,
+  InvitationStatus,
+  PendingInvitation,
+} from "@/types/domain"
 
 export function getInvitationStatus(
   invitation: Pick<Invitation, "accepted_at" | "expires_at">,
@@ -26,4 +31,16 @@ export async function getInvitationByToken(token: string): Promise<InvitationDet
     status: getInvitationStatus(invitation),
     workspace: { id: workspace.id, name: workspace.name, slug: workspace.slug },
   }
+}
+
+/** Convites não aceitos do workspace (válidos e expirados), mais recentes primeiro. */
+export async function getPendingInvitations(workspaceId: string): Promise<PendingInvitation[]> {
+  const now = new Date()
+  return mockInvitations
+    .filter((i) => i.workspace_id === workspaceId && !i.accepted_at)
+    .map((i): PendingInvitation => ({
+      ...i,
+      status: getInvitationStatus(i, now) === "valid" ? "valid" : "expired",
+    }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
 }

@@ -10,3 +10,10 @@ export const mockCurrentUser: CurrentUser = {
   ...mockProfiles[0],
   email: "ana.souza@exemplo.com.br",
 }
+
+/** E-mails dos usuários mockados (na Fase 2 vêm de `auth.users`). */
+export const mockUserEmails: Record<string, string> = {
+  "user-1": "ana.souza@exemplo.com.br",
+  "user-2": "bruno.lima@exemplo.com.br",
+  "user-3": "carla.mendes@exemplo.com.br",
+}

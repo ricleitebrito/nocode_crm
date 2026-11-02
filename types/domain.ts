@@ -65,6 +65,25 @@ export type MemberWithProfile = Profile & {
   role: MemberRole
 }
 
+/** Membro com e-mail (de `auth.users`) e data de entrada, para a tela de membros. */
+export type WorkspaceMemberDetails = MemberWithProfile & {
+  email: string
+  joined_at: string
+}
+
+/** Convite ainda não aceito (válido ou expirado), para a lista de convites pendentes. */
+export type PendingInvitation = Invitation & {
+  status: Exclude<InvitationStatus, "accepted">
+}
+
+/** Uso atual do workspace, comparado aos limites do plano. */
+export type WorkspaceUsage = {
+  members: number
+  /** Convites válidos ainda não aceitos (reservam vaga de colaborador). */
+  pendingInvitations: number
+  leads: number
+}
+
 /** Workspace com o papel do usuário atual nele. */
 export type WorkspaceWithRole = Workspace & {
   role: MemberRole

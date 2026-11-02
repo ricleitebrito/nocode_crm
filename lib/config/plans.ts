@@ -6,6 +6,8 @@ export type Plan = {
   description: string
   /** Preço mensal em centavos (BRL). */
   priceCents: number
+  /** Destaques do plano (tela de plano e landing page). */
+  features: string[]
   limits: {
     /** Máximo de colaboradores no workspace; `null` = ilimitado. */
     members: number | null
@@ -20,6 +22,12 @@ export const plans: Record<PlanId, Plan> = {
     name: "Free",
     description: "Para começar a organizar suas vendas.",
     priceCents: 0,
+    features: [
+      "Até 2 colaboradores",
+      "Até 50 leads",
+      "Pipeline Kanban e atividades",
+      "Dashboard de vendas",
+    ],
     limits: { members: 2, leads: 50 },
   },
   pro: {
@@ -27,6 +35,12 @@ export const plans: Record<PlanId, Plan> = {
     name: "Pro",
     description: "Para times que querem crescer sem limites.",
     priceCents: 4900,
+    features: [
+      "Colaboradores ilimitados",
+      "Leads ilimitados",
+      "Pipeline Kanban e atividades",
+      "Dashboard de vendas",
+    ],
     limits: { members: null, leads: null },
   },
 }

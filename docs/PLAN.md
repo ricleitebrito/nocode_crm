@@ -186,12 +186,12 @@ O projeto é construído em **duas fases**:
 **Objetivo:** telas de gestão do workspace, time e assinatura.
 
 **Entregas:**
-- [ ] `settings/` — dados gerais do workspace (nome, slug)
-- [ ] `settings/members` — lista de membros com papel (admin/membro), convites pendentes e ação de remover/alterar papel
-- [ ] Dialog "Convidar colaborador" (e-mail + papel) com schema zod
-- [ ] `settings/billing` — plano atual, uso (colaboradores x/2, leads x/50) com barra de progresso, botão "Fazer upgrade" e "Gerenciar assinatura"
-- [ ] Ações de admin ocultas/desabilitadas para membro (papel vindo do mock)
-- [ ] Aviso de limite atingido reutilizável (`components/billing/limit-banner.tsx`)
+- [x] `settings/` — dados gerais do workspace (nome, slug)
+- [x] `settings/members` — lista de membros com papel (admin/membro), convites pendentes e ação de remover/alterar papel
+- [x] Dialog "Convidar colaborador" (e-mail + papel) com schema zod
+- [x] `settings/billing` — plano atual, uso (colaboradores x/2, leads x/50) com barra de progresso, botão "Fazer upgrade" e "Gerenciar assinatura"
+- [x] Ações de admin ocultas/desabilitadas para membro (papel vindo do mock)
+- [x] Aviso de limite atingido reutilizável (`components/billing/limit-banner.tsx`)
 
 **Commit final:** `feat: adiciona telas de configurações, membros e plano`
 

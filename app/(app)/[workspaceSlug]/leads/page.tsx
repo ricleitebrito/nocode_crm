@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { LimitBanner } from "@/components/billing/limit-banner"
 import { PageHeader } from "@/components/layout/page-header"
 import { LeadsPagination } from "@/components/leads/leads-pagination"
 import { LeadsTable } from "@/components/leads/leads-table"
@@ -10,6 +11,7 @@ import { LeadsToolbar } from "@/components/leads/leads-toolbar"
 import { NewLeadButton } from "@/components/leads/new-lead-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
+import { plans } from "@/lib/config/plans"
 import { countLeads, getLeads } from "@/lib/data/leads"
 import { getWorkspaceMembers } from "@/lib/data/members"
 import { getCurrentUser } from "@/lib/data/users"
@@ -59,6 +61,15 @@ export default async function LeadsPage({ params, searchParams }: LeadsPageProps
         title="Leads"
         description="Seus contatos e oportunidades."
         actions={totalInWorkspace > 0 && <NewLeadButton {...newLeadButtonProps} />}
+      />
+
+      <LimitBanner
+        resource="leads"
+        used={totalInWorkspace}
+        limit={plans[workspace.plan].limits.leads}
+        planName={plans[workspace.plan].name}
+        workspaceSlug={workspace.slug}
+        isAdmin={workspace.role === "admin"}
       />
 
       {totalInWorkspace === 0 ? (

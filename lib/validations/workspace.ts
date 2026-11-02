@@ -58,3 +58,8 @@ export const createWorkspaceSchema = z.object({
 })
 
 export type CreateWorkspaceInput = z.infer<typeof createWorkspaceSchema>
+
+/** Edição em Configurações: mesmas regras da criação. */
+export const updateWorkspaceSchema = createWorkspaceSchema
+
+export type UpdateWorkspaceInput = CreateWorkspaceInput
