@@ -330,10 +330,11 @@ O projeto é construído em **duas fases**:
 **Objetivo:** métricas calculadas no banco.
 
 **Entregas:**
-- [ ] Agregações em SQL (view ou função RPC) para cards e funil, respeitando RLS
-- [ ] Taxa de conversão = ganhos / (ganhos + perdidos), com tratamento de divisão por zero
-- [ ] Negócios do usuário logado com prazo próximo
-- [ ] Remoção dos mocks restantes de dashboard
+- [x] Agregações em SQL (view ou função RPC) para cards e funil, respeitando RLS — `get_dashboard_metrics` e `get_deal_funnel` (`security invoker`; fora do workspace tudo dá zero; funil inclui etapas vazias)
+- [x] Taxa de conversão = ganhos / (ganhos + perdidos), com tratamento de divisão por zero (`nullif` → `null`, exibido como "—")
+- [x] Negócios do usuário logado com prazo próximo (filtro de etapa, responsável e prazo no banco, ordenado por prazo e valor)
+- [x] Remoção dos mocks restantes de dashboard
+- [x] Testes: métricas e funil iguais a um cálculo independente em 3 workspaces (inclusive vazio), isolamento e `anon`, prazos próximos na mesma ordem + dashboard no Chrome headless atualizando após um negócio ganho
 
 **Commit final:** `feat: calcula métricas do dashboard a partir do banco`
 

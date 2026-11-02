@@ -1,19 +1,13 @@
 import "server-only"
 
-import {
-  daysUntil,
-  getPipelineStage,
-  pipelineStages,
-  UPCOMING_DEALS_DAYS,
-  type PipelineStageKey,
-} from "@/lib/config/pipeline"
-import { getDealsByWorkspace } from "@/lib/data/deals"
-import { countLeads } from "@/lib/data/leads"
+import { pipelineStages, UPCOMING_DEALS_DAYS, type PipelineStageKey } from "@/lib/config/pipeline"
+import { DEAL_WITH_RELATIONS, toDealWithRelations, type DealRow } from "@/lib/data/deals"
+import { createClient } from "@/lib/supabase/server"
 import type { DealWithRelations } from "@/types/domain"
 
 /*
- * Fase 1: agrega em memória a partir das leituras de leads/negócios.
- * Na Fase 2 (M14) vira agregação em SQL; as assinaturas permanecem.
+ * Agregações no Postgres (`get_dashboard_metrics`, `get_deal_funnel`), com
+ * SECURITY INVOKER: o RLS de leads/deals restringe ao workspace do usuário.
  */
 
 export type DashboardMetrics = {
@@ -36,40 +30,47 @@ export type FunnelStage = {
   valueCents: number
 }
 
-export async function getDashboardMetrics(workspaceId: string): Promise<DashboardMetrics> {
-  const [totalLeads, deals] = await Promise.all([
-    countLeads(workspaceId),
-    getDealsByWorkspace(workspaceId),
-  ])
+const CLOSED_STAGES = pipelineStages.filter((s) => s.isClosed).map((s) => s.key)
 
-  const open = deals.filter((deal) => !getPipelineStage(deal.stage).isClosed)
-  const wonDeals = deals.filter((deal) => deal.stage === "won").length
-  const lostDeals = deals.filter((deal) => deal.stage === "lost").length
-  const closed = wonDeals + lostDeals
+export async function getDashboardMetrics(workspaceId: string): Promise<DashboardMetrics> {
+  const { data, error } = await createClient()
+    .rpc("get_dashboard_metrics", { p_workspace_id: workspaceId })
+    .single()
+  if (error) throw new Error("Não foi possível carregar as métricas.", { cause: error })
 
   return {
-    totalLeads,
-    openDeals: open.length,
-    pipelineValueCents: open.reduce((sum, deal) => sum + deal.value_cents, 0),
-    wonDeals,
-    lostDeals,
-    conversionRate: closed > 0 ? wonDeals / closed : null,
+    totalLeads: data.total_leads,
+    openDeals: data.open_deals,
+    pipelineValueCents: data.pipeline_value_cents,
+    wonDeals: data.won_deals,
+    lostDeals: data.lost_deals,
+    // `numeric` nulo (nenhum negócio fechado); o tipo gerado não expressa o null.
+    conversionRate: (data.conversion_rate as number | null) ?? null,
   }
 }
 
 /** Quantidade e valor de negócios por etapa, na ordem do pipeline (todas as etapas). */
 export async function getFunnelData(workspaceId: string): Promise<FunnelStage[]> {
-  const deals = await getDealsByWorkspace(workspaceId)
-  return pipelineStages.map((stage) => {
-    const inStage = deals.filter((deal) => deal.stage === stage.key)
-    return {
-      stage: stage.key,
-      label: stage.label,
-      color: stage.color,
-      count: inStage.length,
-      valueCents: inStage.reduce((sum, deal) => sum + deal.value_cents, 0),
-    }
+  const { data, error } = await createClient().rpc("get_deal_funnel", {
+    p_workspace_id: workspaceId,
   })
+  if (error) throw new Error("Não foi possível carregar o funil.", { cause: error })
+
+  const byStage = new Map(data.map((row) => [row.stage, row]))
+  return pipelineStages.map((stage) => ({
+    stage: stage.key,
+    label: stage.label,
+    color: stage.color,
+    count: byStage.get(stage.key)?.deal_count ?? 0,
+    valueCents: byStage.get(stage.key)?.value_cents ?? 0,
+  }))
+}
+
+/** `yyyy-MM-dd` somado de `days` dias. */
+function addDays(dateKey: string, days: number): string {
+  const date = new Date(`${dateKey}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
 }
 
 /**
@@ -81,13 +82,18 @@ export async function getUpcomingDeals(
   userId: string,
   todayKey: string,
 ): Promise<DealWithRelations[]> {
-  const deals = await getDealsByWorkspace(workspaceId, { owner: userId })
-  return deals
-    .filter(
-      (deal): deal is DealWithRelations & { due_date: string } =>
-        deal.due_date !== null &&
-        !getPipelineStage(deal.stage).isClosed &&
-        daysUntil(deal.due_date, todayKey) <= UPCOMING_DEALS_DAYS,
-    )
-    .sort((a, b) => a.due_date.localeCompare(b.due_date) || b.value_cents - a.value_cents)
+  const { data, error } = await createClient()
+    .from("deals")
+    .select(DEAL_WITH_RELATIONS)
+    .eq("workspace_id", workspaceId)
+    .eq("owner_id", userId)
+    .not("stage", "in", `(${CLOSED_STAGES.join(",")})`)
+    .not("due_date", "is", null)
+    .lte("due_date", addDays(todayKey, UPCOMING_DEALS_DAYS))
+    .order("due_date", { ascending: true })
+    .order("value_cents", { ascending: false })
+    .returns<DealRow[]>()
+  if (error) throw new Error("Não foi possível carregar os prazos.", { cause: error })
+
+  return data.map(toDealWithRelations)
 }

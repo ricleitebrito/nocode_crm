@@ -15,14 +15,19 @@ export type DealFilters = {
  * Lead e responsável vêm pelas FKs compostas (workspace_id, lead_id) → leads e
  * (workspace_id, owner_id) → workspace_members → profiles. RLS de `deals` isola o workspace.
  */
-const DEAL_WITH_RELATIONS =
+export const DEAL_WITH_RELATIONS =
   "id, workspace_id, lead_id, title, value_cents, stage, position, owner_id, due_date, created_at, updated_at, " +
   "lead:leads!deals_workspace_id_lead_id_fkey(id, name, company), " +
   "owner:workspace_members!deals_workspace_id_owner_id_fkey(profile:profiles(id, full_name, avatar_url))"
 
-type DealRow = Deal & {
+export type DealRow = Deal & {
   lead: LeadSummary | null
   owner: { profile: Profile | null } | null
+}
+
+/** Achata o responsável do embed (`owner.profile` → `owner`). */
+export function toDealWithRelations({ owner, ...deal }: DealRow): DealWithRelations {
+  return { ...deal, owner: owner?.profile ?? null }
 }
 
 const stageOrder = new Map(pipelineStages.map((stage, index) => [stage.key, index]))
@@ -54,7 +59,7 @@ export async function getDealsByWorkspace(
   if (error) throw new Error("Não foi possível carregar os negócios.", { cause: error })
 
   return data
-    .map(({ owner, ...deal }) => ({ ...deal, owner: owner?.profile ?? null }))
+    .map(toDealWithRelations)
     .sort((a, b) => (stageOrder.get(a.stage) ?? 0) - (stageOrder.get(b.stage) ?? 0))
 }
 
