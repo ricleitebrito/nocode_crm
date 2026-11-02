@@ -1,57 +1,69 @@
 import "server-only"
 
 import { pipelineStages } from "@/lib/config/pipeline"
-import { getLeadSummaries } from "@/lib/data/leads"
-import { mockDeals } from "@/lib/mocks/deals"
-import { mockProfiles } from "@/lib/mocks/users"
+import { isUuid } from "@/lib/supabase/errors"
+import { createClient } from "@/lib/supabase/server"
 import { NO_OWNER_FILTER } from "@/lib/validations/lead"
-import type { Deal, DealWithRelations, LeadSummary } from "@/types/domain"
+import type { Deal, DealWithRelations, LeadSummary, Profile } from "@/types/domain"
 
 export type DealFilters = {
   /** Id do responsável ou `none` para negócios sem responsável. */
   owner?: string
 }
 
-const stageOrder = new Map(pipelineStages.map((stage, index) => [stage.key, index]))
+/*
+ * Lead e responsável vêm pelas FKs compostas (workspace_id, lead_id) → leads e
+ * (workspace_id, owner_id) → workspace_members → profiles. RLS de `deals` isola o workspace.
+ */
+const DEAL_WITH_RELATIONS =
+  "id, workspace_id, lead_id, title, value_cents, stage, position, owner_id, due_date, created_at, updated_at, " +
+  "lead:leads!deals_workspace_id_lead_id_fkey(id, name, company), " +
+  "owner:workspace_members!deals_workspace_id_owner_id_fkey(profile:profiles(id, full_name, avatar_url))"
 
-function withRelations(deal: Deal, lead: LeadSummary): DealWithRelations {
-  return {
-    ...deal,
-    lead,
-    owner: mockProfiles.find((p) => p.id === deal.owner_id) ?? null,
-  }
+type DealRow = Deal & {
+  lead: LeadSummary | null
+  owner: { profile: Profile | null } | null
 }
+
+const stageOrder = new Map(pipelineStages.map((stage, index) => [stage.key, index]))
 
 /** Negócios do workspace ordenados por etapa e `position` (ordem das colunas do Kanban). */
 export async function getDealsByWorkspace(
   workspaceId: string,
   filters: DealFilters = {},
 ): Promise<DealWithRelations[]> {
-  const deals = mockDeals
-    .filter((deal) => {
-      if (deal.workspace_id !== workspaceId) return false
-      if (!filters.owner) return true
-      return filters.owner === NO_OWNER_FILTER
-        ? deal.owner_id === null
-        : deal.owner_id === filters.owner
-    })
-    .sort(
-      (a, b) =>
-        (stageOrder.get(a.stage) ?? 0) - (stageOrder.get(b.stage) ?? 0) || a.position - b.position,
-    )
-  // Leads já vêm do banco (M12); negócio cujo lead foi excluído some, como faria o
-  // `on delete cascade` da FK quando os negócios forem para o banco (M13).
-  const leads = await getLeadSummaries(
-    workspaceId,
-    deals.map((deal) => deal.lead_id),
-  )
-  return deals.flatMap((deal) => {
-    const lead = leads.get(deal.lead_id)
-    return lead ? [withRelations(deal, lead)] : []
-  })
+  if (filters.owner && filters.owner !== NO_OWNER_FILTER && !isUuid(filters.owner)) return []
+
+  let query = createClient()
+    .from("deals")
+    .select(DEAL_WITH_RELATIONS)
+    .eq("workspace_id", workspaceId)
+  if (filters.owner) {
+    query =
+      filters.owner === NO_OWNER_FILTER
+        ? query.is("owner_id", null)
+        : query.eq("owner_id", filters.owner)
+  }
+
+  // Mesmo desempate da função `move_deal` (position, created_at, id).
+  const { data, error } = await query
+    .order("position", { ascending: true })
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .returns<DealRow[]>()
+  if (error) throw new Error("Não foi possível carregar os negócios.", { cause: error })
+
+  return data
+    .map(({ owner, ...deal }) => ({ ...deal, owner: owner?.profile ?? null }))
+    .sort((a, b) => (stageOrder.get(a.stage) ?? 0) - (stageOrder.get(b.stage) ?? 0))
 }
 
 /** Quantidade de negócios do workspace (sem filtros), para o estado vazio. */
 export async function countDeals(workspaceId: string): Promise<number> {
-  return mockDeals.filter((deal) => deal.workspace_id === workspaceId).length
+  const { count, error } = await createClient()
+    .from("deals")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId)
+  if (error) throw new Error("Não foi possível contar os negócios.", { cause: error })
+  return count ?? 0
 }

@@ -365,7 +365,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      move_deal: {
+        Args: {
+          p_before_deal_id?: string
+          p_deal_id: string
+          p_stage: Database["public"]["Enums"]["deal_stage"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       activity_type: "call" | "email" | "meeting" | "note"
