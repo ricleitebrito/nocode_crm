@@ -29,10 +29,15 @@ export async function GET(request: NextRequest) {
 
   const supabase = createClient()
   let userId: string | undefined
+  // O `code` PKCE só é emitido depois que o Supabase validou o link (e-mail já confirmado).
+  // Sem o cookie `code-verifier` (link aberto em outro navegador/dispositivo) a sessão não
+  // pode ser criada aqui, mas a confirmação valeu: orientamos a entrar com a senha.
+  let otherBrowser = false
 
   if (code) {
-    const { data } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     userId = data.user?.id
+    otherBrowser = error?.code === "pkce_code_verifier_not_found"
   } else if (tokenHash && type && OTP_TYPES.includes(type)) {
     const { data } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
     userId = data.user?.id
@@ -40,7 +45,7 @@ export async function GET(request: NextRequest) {
 
   if (!userId) {
     const loginUrl = new URL("/login", request.url)
-    loginUrl.searchParams.set("error", "link")
+    loginUrl.searchParams.set("error", otherBrowser ? "other-browser" : "link")
     if (next) loginUrl.searchParams.set("next", next)
     return NextResponse.redirect(loginUrl)
   }

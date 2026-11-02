@@ -134,6 +134,13 @@ export async function signUp(
         fieldErrors: { password: "Senha muito fraca ou já exposta em vazamentos. Escolha outra." },
       }
     }
+    if (error.code === "email_address_invalid") {
+      return {
+        ok: false,
+        error: INVALID_INPUT,
+        fieldErrors: { email: "Este e-mail não pode ser usado. Informe um endereço válido." },
+      }
+    }
     if (isRateLimited(error)) return { ok: false, error: RATE_LIMIT_ERROR }
     return { ok: false, error: GENERIC_ERROR }
   }
