@@ -43,7 +43,7 @@ export function LeadsTable({ workspaceSlug, leads, members }: LeadsTableProps) {
               <TableCell className="max-w-[8.5rem] sm:max-w-[16rem]">
                 <Link
                   href={`/${workspaceSlug}/leads/${lead.id}`}
-                  className="block truncate rounded-sm font-medium hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="block truncate rounded-sm font-medium hover:text-link hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   {lead.name}
                 </Link>

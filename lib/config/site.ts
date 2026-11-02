@@ -8,5 +8,3 @@ export const siteConfig = {
   locale: "pt-BR",
   timeZone: "America/Sao_Paulo",
 } as const
-
-export type SiteConfig = typeof siteConfig

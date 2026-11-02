@@ -56,8 +56,6 @@ export const moveDealSchema = z.object({
   beforeDealId: z.string().trim().min(1).max(200).nullable(),
 })
 
-export type MoveDealInput = z.infer<typeof moveDealSchema>
-
 /** Filtros do pipeline lidos da URL. Inválido vira `undefined`. */
 export const dealFiltersSchema = z.object({
   owner: z.string().trim().min(1).max(100).optional().catch(undefined),

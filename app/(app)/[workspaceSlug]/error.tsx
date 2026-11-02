@@ -8,5 +8,5 @@ export default function WorkspaceError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  return <ErrorState onRetry={reset} />
+  return <ErrorState headingLevel="h1" onRetry={reset} />
 }

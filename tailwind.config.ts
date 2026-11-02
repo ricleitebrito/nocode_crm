@@ -53,7 +53,11 @@ const config: Config = {
         warning: {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
+          /** Texto/ícone de aviso sobre fundos claros ou tintas de `warning` (contraste AA). */
+          strong: "hsl(var(--warning-strong))",
         },
+        /** Texto de link (no dark mode é mais claro que `primary` para atingir AA). */
+        link: "hsl(var(--link))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

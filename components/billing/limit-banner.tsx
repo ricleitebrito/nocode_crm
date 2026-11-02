@@ -48,11 +48,11 @@ export function LimitBanner({
     <div
       role="status"
       className={cn(
-        "flex flex-col gap-3 rounded-lg border border-warning/50 bg-warning/10 p-4 sm:flex-row sm:items-center",
+        "flex flex-col gap-3 rounded-lg border border-warning/50 bg-warning/5 p-4 sm:flex-row sm:items-center",
         className,
       )}
     >
-      <TriangleAlert className="size-5 shrink-0 text-amber-700 dark:text-warning" aria-hidden />
+      <TriangleAlert className="size-5 shrink-0 text-warning-strong" aria-hidden />
       <div className="min-w-0 flex-1 space-y-0.5">
         <p className="text-sm font-medium">{title}</p>
         <p className="text-sm text-muted-foreground">

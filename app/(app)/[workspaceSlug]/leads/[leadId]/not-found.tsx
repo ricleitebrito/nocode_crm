@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 export default function LeadNotFound() {
   return (
     <EmptyState
+      headingLevel="h1"
       icon={UserX}
       title="Lead não encontrado"
       description="Este lead não existe, foi excluído ou pertence a outro workspace."

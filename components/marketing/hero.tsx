@@ -19,7 +19,7 @@ export function Hero() {
           </p>
           <h1
             id="hero-title"
-            className="text-4xl font-bold tracking-tight text-balance sm:text-5xl"
+            className="text-balance text-4xl font-bold tracking-tight sm:text-5xl"
           >
             Organize suas vendas sem complicação
           </h1>

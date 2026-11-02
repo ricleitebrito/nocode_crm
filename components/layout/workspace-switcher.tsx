@@ -57,7 +57,7 @@ export function WorkspaceSwitcher({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "flex w-full items-center gap-2 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+          "group flex w-full items-center gap-2 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
           collapsed && "justify-center",
         )}
         aria-label={`Workspace atual: ${current.name}. Trocar workspace`}
@@ -69,11 +69,14 @@ export function WorkspaceSwitcher({
               <span className="block truncate text-sm font-semibold text-foreground">
                 {current.name}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">
+              <span className="block truncate text-xs text-muted-foreground group-hover:text-sidebar-accent-foreground group-data-[state=open]:text-sidebar-accent-foreground">
                 Plano {plans[current.plan].name}
               </span>
             </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <ChevronsUpDown
+              className="size-4 shrink-0 text-muted-foreground group-hover:text-sidebar-accent-foreground group-data-[state=open]:text-sidebar-accent-foreground"
+              aria-hidden
+            />
           </>
         )}
       </DropdownMenuTrigger>

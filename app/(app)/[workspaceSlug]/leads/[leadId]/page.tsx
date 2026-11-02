@@ -83,7 +83,7 @@ export default async function LeadPage({ params }: LeadPageProps) {
                 {lead.email ? (
                   <a
                     href={`mailto:${lead.email}`}
-                    className="break-all text-primary underline-offset-4 hover:underline"
+                    className="break-all text-link underline-offset-4 hover:underline"
                   >
                     {lead.email}
                   </a>
@@ -93,7 +93,7 @@ export default async function LeadPage({ params }: LeadPageProps) {
                 {lead.phone ? (
                   <a
                     href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}
-                    className="tabular-nums text-primary underline-offset-4 hover:underline"
+                    className="tabular-nums text-link underline-offset-4 hover:underline"
                   >
                     {lead.phone}
                   </a>
@@ -141,12 +141,14 @@ function InfoRow({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex gap-3">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="min-w-0 space-y-0.5">
-        <dt className="text-xs text-muted-foreground">{label}</dt>
-        <dd className="min-w-0">{children ?? <span className="text-muted-foreground">—</span>}</dd>
-      </div>
+    <div className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-3 gap-y-0.5">
+      <dt className="col-span-2 grid grid-cols-subgrid items-center text-xs text-muted-foreground">
+        <Icon className="size-4 text-muted-foreground" aria-hidden />
+        {label}
+      </dt>
+      <dd className="col-start-2 min-w-0">
+        {children ?? <span className="text-muted-foreground">—</span>}
+      </dd>
     </div>
   )
 }

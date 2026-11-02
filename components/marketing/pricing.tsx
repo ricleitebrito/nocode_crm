@@ -58,7 +58,7 @@ export function Pricing() {
                 <h3 className="text-lg font-semibold">{plan.name}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
                 <p className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-bold tracking-tight tabular-nums">
+                  <span className="text-4xl font-bold tabular-nums tracking-tight">
                     {formatPlanPrice(plan.priceCents)}
                   </span>
                   <span className="text-sm text-muted-foreground">/mês</span>

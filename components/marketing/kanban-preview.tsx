@@ -20,29 +20,61 @@ const columns: { stage: PipelineStageKey; cards: PreviewCard[]; className?: stri
   {
     stage: "new_lead",
     cards: [
-      { title: "Sistema de pedidos", company: "Padaria Pão Quente", valueCents: 480_000, initials: "AS" },
-      { title: "Agenda de pacientes", company: "Clínica Bem-Estar", valueCents: 720_000, initials: "BL" },
+      {
+        title: "Sistema de pedidos",
+        company: "Padaria Pão Quente",
+        valueCents: 480_000,
+        initials: "AS",
+      },
+      {
+        title: "Agenda de pacientes",
+        company: "Clínica Bem-Estar",
+        valueCents: 720_000,
+        initials: "BL",
+      },
     ],
   },
   {
     stage: "contacted",
     cards: [
-      { title: "Gestão de matrículas", company: "Escola Aprender", valueCents: 1_200_000, initials: "CM", due: "Em 3 dias" },
+      {
+        title: "Gestão de matrículas",
+        company: "Escola Aprender",
+        valueCents: 1_200_000,
+        initials: "CM",
+        due: "Em 3 dias",
+      },
     ],
   },
   {
     stage: "proposal_sent",
     className: "hidden sm:flex",
     cards: [
-      { title: "Integração financeira", company: "Fintech Norte", valueCents: 5_400_000, initials: "AS", due: "Vence amanhã" },
-      { title: "Reservas do hotel", company: "Hotel Mar Azul", valueCents: 1_580_000, initials: "BL" },
+      {
+        title: "Integração financeira",
+        company: "Fintech Norte",
+        valueCents: 5_400_000,
+        initials: "AS",
+        due: "Vence amanhã",
+      },
+      {
+        title: "Reservas do hotel",
+        company: "Hotel Mar Azul",
+        valueCents: 1_580_000,
+        initials: "BL",
+      },
     ],
   },
   {
     stage: "negotiation",
     className: "hidden md:flex",
     cards: [
-      { title: "Expansão imobiliária", company: "Imobiliária Lar", valueCents: 960_000, initials: "CM" },
+      {
+        title: "Expansão imobiliária",
+        company: "Imobiliária Lar",
+        valueCents: 960_000,
+        initials: "CM",
+      },
     ],
   },
 ]
@@ -57,7 +89,7 @@ export function KanbanPreview({ className }: { className?: string }) {
       <div aria-hidden className="flex items-center justify-between border-b px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold">Pipeline</span>
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
             6 negócios
           </span>
         </div>
@@ -101,7 +133,7 @@ export function KanbanPreview({ className }: { className?: string }) {
                     </span>
                   </div>
                   {card.due ? (
-                    <span className="inline-block rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-warning">
+                    <span className="inline-block rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-medium text-warning-strong">
                       {card.due}
                     </span>
                   ) : null}

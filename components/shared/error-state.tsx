@@ -11,6 +11,8 @@ type ErrorStateProps = {
   /** Quando informado, exibe o botão "Tentar novamente". */
   onRetry?: () => void
   className?: string
+  /** Nível do título; `h1` quando o estado ocupa a página inteira (ex.: 404). */
+  headingLevel?: "h1" | "h2" | "h3"
 }
 
 export function ErrorState({
@@ -18,6 +20,7 @@ export function ErrorState({
   description = "Não foi possível carregar as informações. Tente novamente em instantes.",
   onRetry,
   className,
+  headingLevel: Heading = "h2",
 }: ErrorStateProps) {
   return (
     <div
@@ -31,7 +34,7 @@ export function ErrorState({
         <AlertTriangle className="size-5 text-destructive" aria-hidden />
       </div>
       <div className="space-y-1">
-        <h3 className="text-base font-semibold">{title}</h3>
+        <Heading className="text-base font-semibold">{title}</Heading>
         <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
       </div>
       {onRetry && (

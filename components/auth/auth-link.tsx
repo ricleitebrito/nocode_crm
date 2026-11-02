@@ -7,7 +7,7 @@ export function AuthLink({ className, ...props }: React.ComponentProps<typeof Li
   return (
     <Link
       className={cn(
-        "rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "rounded-sm font-medium text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
         className,
       )}
       {...props}

@@ -28,6 +28,8 @@
     --success-foreground: 0 0% 100%;
     --warning: 37.7 92.1% 50.2%; /* #F59E0B */
     --warning-foreground: 222.2 47.4% 11.2%;
+    --warning-strong: 22.7 82.5% 31.4%; /* amber-800 — texto de aviso (AA sobre tintas) */
+    --link: 243.4 75.4% 58.6%; /* = primary */
     --border: 214.3 31.8% 91.4%; /* slate-200 */
     --input: 214.3 31.8% 91.4%;
     --ring: 243.4 75.4% 58.6%;
@@ -64,12 +66,15 @@
     --muted-foreground: 215 20.2% 65.1%; /* slate-400 */
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 72.2% 50.6%;
-    --destructive-foreground: 0 0% 100%;
+    /* red-500 com texto escuro: AA tanto como texto sobre o fundo/card quanto como fundo de botão. */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 222.2 84% 4.9%;
     --success: 142.1 70.6% 45.3%; /* green-500 */
     --success-foreground: 222.2 84% 4.9%;
     --warning: 37.7 92.1% 50.2%;
     --warning-foreground: 222.2 84% 4.9%;
+    --warning-strong: 37.7 92.1% 50.2%; /* = warning */
+    --link: 234.5 89.5% 73.9%; /* indigo-400 — primary escuro demais como texto */
     --border: 217.2 32.6% 17.5%; /* slate-800 */
     --input: 217.2 32.6% 17.5%;
     --ring: 234.5 89.5% 73.9%; /* indigo-400 */
@@ -98,4 +103,15 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/*
+ * Toasts com `richColors` (sonner): no tema claro os textos padrão ficam abaixo de
+ * 4,5:1 sobre o fundo tingido. Escurecemos só o texto; o tema escuro já passa.
+ */
+html [data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: hsl(140 100% 21%);
+  --info-text: hsl(210 92% 35%);
+  --warning-text: hsl(31 92% 28%);
+  --error-text: hsl(360 100% 38%);
 }

@@ -223,12 +223,12 @@ O projeto é construído em **duas fases**:
 **Objetivo:** fechar a Fase 1 com a interface consistente antes de ligar o backend.
 
 **Entregas:**
-- [ ] Navegação ponta a ponta: landing → cadastro → workspace → leads → atividade → pipeline → dashboard
-- [ ] Revisão responsiva (mobile, tablet, desktop) e dark mode em todas as telas
-- [ ] Revisão de acessibilidade: foco visível, contraste AA, labels, DnD por teclado
-- [ ] Contraste do `--destructive` no dark mode: texto de erro sobre o card dá 3,7:1 (mínimo AA 4,5:1); clarear o token exige ajustar o fundo dos botões destrutivos (texto branco cairia para 3,76:1)
-- [ ] Todas as strings em pt-BR; nenhum componente importando `lib/mocks` diretamente
-- [ ] Remoção de código morto e ajustes de consistência visual
+- [x] Navegação ponta a ponta: landing → cadastro → workspace → leads → atividade → pipeline → dashboard
+- [x] Revisão responsiva (mobile, tablet, desktop) e dark mode em todas as telas
+- [x] Revisão de acessibilidade: foco visível, contraste AA, labels, DnD por teclado
+- [x] Contraste do `--destructive` no dark mode: texto de erro sobre o card dá 3,7:1 (mínimo AA 4,5:1); clarear o token exige ajustar o fundo dos botões destrutivos (texto branco cairia para 3,76:1)
+- [x] Todas as strings em pt-BR; nenhum componente importando `lib/mocks` diretamente
+- [x] Remoção de código morto e ajustes de consistência visual
 
 **Commit final:** `chore: revisa consistência, responsividade e acessibilidade da interface`
 

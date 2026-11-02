@@ -10,6 +10,7 @@ export default function AuthError({
 }) {
   return (
     <ErrorState
+      headingLevel="h1"
       description="Não foi possível carregar esta página. Tente novamente em instantes."
       onRetry={reset}
     />

@@ -26,7 +26,7 @@ export function UserMenu({ user, workspaceSlug, collapsed = false }: UserMenuPro
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "flex w-full items-center gap-2 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+          "group flex w-full items-center gap-2 rounded-md p-1.5 text-left outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-[state=open]:bg-sidebar-accent",
           collapsed && "justify-center",
         )}
         aria-label={`Menu do usuário ${user.full_name}`}
@@ -43,9 +43,14 @@ export function UserMenu({ user, workspaceSlug, collapsed = false }: UserMenuPro
               <span className="block truncate text-sm font-medium text-foreground">
                 {user.full_name}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+              <span className="block truncate text-xs text-muted-foreground group-hover:text-sidebar-accent-foreground group-data-[state=open]:text-sidebar-accent-foreground">
+                {user.email}
+              </span>
             </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <ChevronsUpDown
+              className="size-4 shrink-0 text-muted-foreground group-hover:text-sidebar-accent-foreground group-data-[state=open]:text-sidebar-accent-foreground"
+              aria-hidden
+            />
           </>
         )}
       </DropdownMenuTrigger>

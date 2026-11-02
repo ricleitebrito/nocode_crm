@@ -9,9 +9,18 @@ type EmptyStateProps = {
   /** Ação principal (ex.: botão "Cadastrar lead"). */
   action?: React.ReactNode
   className?: string
+  /** Nível do título; `h1` quando o estado ocupa a página inteira (ex.: 404). */
+  headingLevel?: "h1" | "h2" | "h3"
 }
 
-export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+  className,
+  headingLevel: Heading = "h2",
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -23,7 +32,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
         <Icon className="size-5 text-muted-foreground" aria-hidden />
       </div>
       <div className="space-y-1">
-        <h3 className="text-base font-semibold">{title}</h3>
+        <Heading className="text-base font-semibold">{title}</Heading>
         {description && <p className="max-w-sm text-sm text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="mt-2">{action}</div>}

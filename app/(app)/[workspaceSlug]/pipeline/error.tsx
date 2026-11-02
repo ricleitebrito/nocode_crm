@@ -10,6 +10,7 @@ export default function PipelineError({
 }) {
   return (
     <ErrorState
+      headingLevel="h1"
       title="Não foi possível carregar o pipeline"
       description="Tente novamente em instantes. Se o problema continuar, recarregue a página."
       onRetry={reset}

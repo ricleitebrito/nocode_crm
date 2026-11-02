@@ -110,7 +110,7 @@ function PasswordLoginForm({ next, defaultEmail }: LoginFormProps) {
                 <FormLabel>Senha</FormLabel>
                 <Link
                   href="/forgot-password"
-                  className="rounded-sm text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="rounded-sm text-xs font-medium text-link underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   Esqueceu a senha?
                 </Link>

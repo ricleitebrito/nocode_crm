@@ -8,6 +8,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <EmptyState
+        headingLevel="h1"
         icon={SearchX}
         title="Página não encontrada"
         description="O endereço que você acessou não existe ou você não tem acesso a ele."

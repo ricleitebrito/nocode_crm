@@ -56,7 +56,7 @@ export function UpcomingDeals({ deals, workspaceSlug, todayKey }: UpcomingDealsP
               href={href}
               className={cn(
                 "-mx-2 flex items-start gap-3 rounded-md px-2 py-3 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-                overdue && "bg-warning/10 hover:bg-warning/15",
+                overdue && "bg-warning/5 hover:bg-warning/10",
               )}
             >
               <div className="min-w-0 flex-1 space-y-1">
@@ -78,7 +78,7 @@ export function UpcomingDeals({ deals, workspaceSlug, todayKey }: UpcomingDealsP
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full text-xs tabular-nums",
                     highlight
-                      ? "bg-warning/15 px-2 py-0.5 font-medium text-amber-700 dark:text-warning"
+                      ? "bg-warning/15 px-2 py-0.5 font-medium text-warning-strong"
                       : "text-muted-foreground",
                   )}
                   title={formatDateKey(deal.due_date)}
