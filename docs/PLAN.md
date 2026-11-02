@@ -364,6 +364,12 @@ O projeto é construído em **duas fases**:
 - [ ] Banner de limite e tela de billing com dados reais
 - [ ] Teste com `stripe listen` e cartões de teste (sucesso, recusa, cancelamento)
 
+**Pendências da revisão de RLS (M10):**
+- [ ] Limites do Free contornáveis via Data API: hoje `authenticated` pode inserir em `leads` e o admin em `workspace_members` direto pelo PostgREST, sem passar pelas Server Actions. Fechar com trigger no banco que valide o limite do plano **ou** revogar o `insert` do `authenticated` e inserir só via service role no servidor
+- [ ] Admin pode inserir qualquer `user_id` em `workspace_members` sem convite (policy `workspace_members_insert_admin`). Restringir a criação de membros ao aceite de convite no servidor (service role) e remover o grant de `insert` para `authenticated`
+- [ ] Ativar *Leaked password protection* no Supabase (Auth → Password security) — aviso do security advisor
+- [ ] Reavaliar os índices apontados como não usados pelo performance advisor (esperado com banco vazio; conferir após uso real)
+
 **Commit final:** `feat: integra Stripe com checkout, webhook, portal e limites de plano`
 
 ---
