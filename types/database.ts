@@ -365,6 +365,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_dashboard_metrics: {
+        Args: { p_workspace_id: string }
+        Returns: {
+          conversion_rate: number
+          lost_deals: number
+          open_deals: number
+          pipeline_value_cents: number
+          total_leads: number
+          won_deals: number
+        }[]
+      }
+      get_deal_funnel: {
+        Args: { p_workspace_id: string }
+        Returns: {
+          deal_count: number
+          stage: Database["public"]["Enums"]["deal_stage"]
+          value_cents: number
+        }[]
+      }
       move_deal: {
         Args: {
           p_before_deal_id?: string
