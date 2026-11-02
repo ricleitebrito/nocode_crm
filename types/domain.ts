@@ -1,55 +1,40 @@
 /*
- * Tipos de domínio no formato do modelo de dados (CLAUDE.md §4):
- * chaves em snake_case, valores monetários em centavos, datas em ISO 8601.
- * Na Fase 2 passam a derivar de `types/database.ts`.
+ * Tipos de domínio derivados do schema do banco (`types/database.ts`, gerado).
+ * Chaves em snake_case, valores monetários em centavos, datas em ISO 8601.
+ * Onde o domínio expõe só parte das colunas, usamos `Pick` — as queries
+ * selecionam exatamente esses campos.
  */
-import type { PlanId } from "@/lib/config/plans"
-import type { PipelineStageKey } from "@/lib/config/pipeline"
+import type { Enums, Tables } from "@/types/database"
 
-export type MemberRole = "admin" | "member"
+export type MemberRole = Enums<"member_role">
 
-export type SubscriptionStatus =
-  "active" | "trialing" | "past_due" | "canceled" | "incomplete" | "unpaid"
+export type SubscriptionStatus = Enums<"subscription_status">
 
-export type Workspace = {
-  id: string
-  name: string
-  slug: string
-  plan: PlanId
-  stripe_customer_id: string | null
-  stripe_subscription_id: string | null
-  subscription_status: SubscriptionStatus | null
-  created_at: string
-}
+export type Workspace = Pick<
+  Tables<"workspaces">,
+  | "id"
+  | "name"
+  | "slug"
+  | "plan"
+  | "stripe_customer_id"
+  | "stripe_subscription_id"
+  | "subscription_status"
+  | "created_at"
+>
 
-export type Profile = {
-  id: string
-  full_name: string
-  avatar_url: string | null
-}
+export type Profile = Pick<Tables<"profiles">, "id" | "full_name" | "avatar_url">
 
 /** Usuário autenticado: perfil + e-mail (vem de `auth.users`). */
 export type CurrentUser = Profile & {
   email: string
 }
 
-export type WorkspaceMember = {
-  workspace_id: string
-  user_id: string
-  role: MemberRole
-  created_at: string
-}
+export type WorkspaceMember = Tables<"workspace_members">
 
-export type Invitation = {
-  id: string
-  workspace_id: string
-  email: string
-  role: MemberRole
-  token: string
-  expires_at: string
-  accepted_at: string | null
-  created_at: string
-}
+export type Invitation = Pick<
+  Tables<"invitations">,
+  "id" | "workspace_id" | "email" | "role" | "token" | "expires_at" | "accepted_at" | "created_at"
+>
 
 /** Situação de um convite, derivada de `expires_at` e `accepted_at`. */
 export type InvitationStatus = "valid" | "expired" | "accepted"
@@ -90,41 +75,17 @@ export type WorkspaceWithRole = Workspace & {
 }
 
 /** Ciclo de qualificação do lead (o PRD não define a lista; ver `lib/config/lead-status.ts`). */
-export type LeadStatus = "new" | "contacted" | "qualified" | "unqualified" | "customer"
+export type LeadStatus = Enums<"lead_status">
 
-export type Lead = {
-  id: string
-  workspace_id: string
-  name: string
-  email: string | null
-  phone: string | null
-  company: string | null
-  job_title: string | null
-  status: LeadStatus
-  owner_id: string | null
-  created_at: string
-  updated_at: string
-}
+export type Lead = Tables<"leads">
 
 /** Lead com o perfil do responsável, para listagem e detalhe. */
 export type LeadWithOwner = Lead & {
   owner: Profile | null
 }
 
-export type Deal = {
-  id: string
-  workspace_id: string
-  lead_id: string
-  title: string
-  value_cents: number
-  stage: PipelineStageKey
-  position: number
-  owner_id: string | null
-  /** Prazo como dia civil `yyyy-MM-dd` (coluna `date` no Postgres). */
-  due_date: string | null
-  created_at: string
-  updated_at: string
-}
+/** Prazo (`due_date`) como dia civil `yyyy-MM-dd` (coluna `date` no Postgres). */
+export type Deal = Tables<"deals">
 
 /** Resumo do lead exibido no card do negócio e nos selects. */
 export type LeadSummary = Pick<Lead, "id" | "name" | "company">
@@ -135,18 +96,10 @@ export type DealWithRelations = Deal & {
   owner: Profile | null
 }
 
-export type ActivityType = "call" | "email" | "meeting" | "note"
+export type ActivityType = Enums<"activity_type">
 
-export type Activity = {
-  id: string
-  workspace_id: string
-  lead_id: string
-  author_id: string
-  type: ActivityType
-  description: string
-  occurred_at: string
-  created_at: string
-}
+/** `author_id` é `null` se o autor deixou o sistema (a atividade fica no histórico). */
+export type Activity = Tables<"activities">
 
 /** Atividade com o perfil do autor, para a timeline (`null` se o autor saiu do sistema). */
 export type ActivityWithAuthor = Activity & {

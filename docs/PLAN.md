@@ -243,16 +243,16 @@ O projeto é construído em **duas fases**:
 **Objetivo:** banco de dados completo, seguro e versionado.
 
 **Entregas:**
-- [ ] Projeto Supabase criado (dev) e Supabase CLI configurado localmente
-- [ ] Migration com enums (`workspace_plan`, `member_role`, `lead_status`, `deal_stage`, `activity_type`)
-- [ ] Migration das tabelas `profiles`, `workspaces`, `workspace_members`, `invitations`, `leads`, `deals`, `activities` (CLAUDE.md §4)
-- [ ] Trigger que cria `profiles` ao inserir em `auth.users`
-- [ ] Funções auxiliares `is_workspace_member(ws)` e `is_workspace_admin(ws)` (`security definer`)
-- [ ] RLS habilitado em **todas** as tabelas com policies de select/insert/update/delete por membro/admin
-- [ ] Índices em FKs e colunas filtradas (`workspace_id`, `owner_id`, `stage`, `status`, `lead_id`)
-- [ ] `supabase/seed.sql` com dados equivalentes aos mocks
-- [ ] `types/database.ts` gerado e tipos de domínio derivados dele
-- [ ] Verificação no advisor de segurança do Supabase sem alertas
+- [x] Projeto Supabase criado (dev) e Supabase CLI configurado localmente (`feat/supabase-core`: CLI como devDependency, sem stack Docker — migrations aplicadas direto no projeto remoto)
+- [x] Migration com enums (`workspace_plan`, `member_role`, `lead_status`, `deal_stage`, `activity_type`, `subscription_status`)
+- [x] Migration das tabelas `profiles`, `workspaces`, `workspace_members`, `invitations`, `leads`, `deals`, `activities` (CLAUDE.md §4), com FKs compostas garantindo lead/responsável do mesmo workspace
+- [x] Trigger que cria `profiles` ao inserir em `auth.users` (+ espelho do e-mail, admin automático ao criar workspace e bloqueio de remoção do último admin)
+- [x] Funções auxiliares `is_workspace_member(ws)` e `is_workspace_admin(ws)` (`security definer`, no schema `private`, fora da Data API)
+- [x] RLS habilitado em **todas** as tabelas com policies de select/insert/update/delete por membro/admin; `anon` sem acesso e grants por coluna para `authenticated`
+- [x] Índices em FKs e colunas filtradas (`workspace_id`, `owner_id`, `stage`, `status`, `lead_id`)
+- [x] `supabase/seed.sql` com dados equivalentes aos mocks (3 usuários de teste, senha no cabeçalho do arquivo)
+- [x] `types/database.ts` gerado e tipos de domínio derivados dele
+- [x] Verificação no advisor de segurança do Supabase sem alertas (+ 18 checagens de RLS com login real)
 
 **Commit final:** `feat: cria schema do banco com RLS e tipos gerados`
 
@@ -265,8 +265,8 @@ O projeto é construído em **duas fases**:
 **Objetivo:** usuários reais autenticados, com criação e troca de workspaces isolados.
 
 **Entregas:**
-- [ ] `lib/supabase/client.ts`, `server.ts` e `middleware.ts` com `@supabase/ssr`
-- [ ] `middleware.ts` com refresh de sessão e proteção de `(app)`
+- [x] `lib/supabase/client.ts`, `server.ts`, `admin.ts` e `middleware.ts` com `@supabase/ssr` + `lib/env.ts` validando variáveis (`feat/supabase-core`)
+- [ ] `middleware.ts` com refresh de sessão e proteção de `(app)` (refresh de sessão já feito em `feat/supabase-core`; falta a proteção)
 - [ ] Login e cadastro com e-mail/senha + magic link + recuperação de senha
 - [ ] Rota de callback de auth e logout
 - [ ] `actions/workspaces.ts` — criar workspace (criador vira admin), slug único
@@ -363,6 +363,12 @@ O projeto é construído em **duas fases**:
 - [ ] Enforcement no servidor: bloqueio de novo lead acima de 50 e de novo membro/convite acima de 2 no Free, lendo `lib/config/plans.ts`
 - [ ] Banner de limite e tela de billing com dados reais
 - [ ] Teste com `stripe listen` e cartões de teste (sucesso, recusa, cancelamento)
+
+**Pendências da revisão de RLS (M10):**
+- [ ] Limites do Free contornáveis via Data API: hoje `authenticated` pode inserir em `leads` e o admin em `workspace_members` direto pelo PostgREST, sem passar pelas Server Actions. Fechar com trigger no banco que valide o limite do plano **ou** revogar o `insert` do `authenticated` e inserir só via service role no servidor
+- [ ] Admin pode inserir qualquer `user_id` em `workspace_members` sem convite (policy `workspace_members_insert_admin`). Restringir a criação de membros ao aceite de convite no servidor (service role) e remover o grant de `insert` para `authenticated`
+- [ ] Ativar *Leaked password protection* no Supabase (Auth → Password security) — aviso do security advisor
+- [ ] Reavaliar os índices apontados como não usados pelo performance advisor (esperado com banco vazio; conferir após uso real)
 
 **Commit final:** `feat: integra Stripe com checkout, webhook, portal e limites de plano`
 

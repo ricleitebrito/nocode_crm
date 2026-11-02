@@ -1,5 +1,7 @@
-export type PipelineStageKey =
-  "new_lead" | "contacted" | "proposal_sent" | "negotiation" | "won" | "lost"
+import type { Enums } from "@/types/database"
+
+/** Etapas do pipeline = enum `deal_stage` do banco. */
+export type PipelineStageKey = Enums<"deal_stage">
 
 export type PipelineStage = {
   key: PipelineStageKey
