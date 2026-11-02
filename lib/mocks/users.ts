@@ -1,9 +1,9 @@
 import type { CurrentUser, Profile } from "@/types/domain"
 
 export const mockProfiles: Profile[] = [
-  { id: "user-1", full_name: "Ana Souza", avatar_url: null },
-  { id: "user-2", full_name: "Bruno Lima", avatar_url: null },
-  { id: "user-3", full_name: "Carla Mendes", avatar_url: null },
+  { id: "6bec5fb2-eded-4140-a6bd-aae18987c671", full_name: "Ana Souza", avatar_url: null },
+  { id: "d2a4d628-76eb-40f6-ae99-a2e24a4d559b", full_name: "Bruno Lima", avatar_url: null },
+  { id: "4159cf4f-2851-4d35-ad89-e3a899a92015", full_name: "Carla Mendes", avatar_url: null },
 ]
 
 export const mockCurrentUser: CurrentUser = {
@@ -13,7 +13,7 @@ export const mockCurrentUser: CurrentUser = {
 
 /** E-mails dos usuários mockados (na Fase 2 vêm de `auth.users`). */
 export const mockUserEmails: Record<string, string> = {
-  "user-1": "ana.souza@exemplo.com.br",
-  "user-2": "bruno.lima@exemplo.com.br",
-  "user-3": "carla.mendes@exemplo.com.br",
+  "6bec5fb2-eded-4140-a6bd-aae18987c671": "ana.souza@exemplo.com.br",
+  "d2a4d628-76eb-40f6-ae99-a2e24a4d559b": "bruno.lima@exemplo.com.br",
+  "4159cf4f-2851-4d35-ad89-e3a899a92015": "carla.mendes@exemplo.com.br",
 }

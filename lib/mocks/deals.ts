@@ -15,29 +15,43 @@ type Seed = [
 
 // Negócios do "Acme Vendas" (ws-1). A ordem dentro de cada etapa vira `position`.
 const acmeSeeds: Seed[] = [
-  ["Sistema de pedidos online", 1, 4_800, "new_lead", "user-1", 14],
-  ["Licenças para a equipe de TI", 2, 18_500, "new_lead", "user-2", 21],
-  ["Agenda de pacientes", 3, 7_200, "new_lead", "user-1", null],
+  ["Sistema de pedidos online", 1, 4_800, "new_lead", "6bec5fb2-eded-4140-a6bd-aae18987c671", 14],
+  [
+    "Licenças para a equipe de TI",
+    2,
+    18_500,
+    "new_lead",
+    "d2a4d628-76eb-40f6-ae99-a2e24a4d559b",
+    21,
+  ],
+  ["Agenda de pacientes", 3, 7_200, "new_lead", "6bec5fb2-eded-4140-a6bd-aae18987c671", null],
   ["Portal da loja", 5, 3_900, "new_lead", null, 30],
-  ["Gestão de matrículas", 7, 12_000, "contacted", "user-1", 3],
-  ["Roteirização de entregas", 8, 26_400, "contacted", "user-3", 9],
-  ["CRM para consultoria", 9, 1_490, "contacted", "user-1", -2],
-  ["Estúdio — plano anual", 11, 2_388, "proposal_sent", "user-1", 1],
-  ["Integração com open finance", 12, 54_000, "proposal_sent", "user-3", 6],
-  ["Reservas do hotel", 13, 15_800, "proposal_sent", "user-2", -5],
-  ["Expansão imobiliária", 15, 9_600, "negotiation", "user-1", 2],
-  ["Distribuição — fase 2", 16, 38_000, "negotiation", "user-3", 12],
-  ["Software de gráfica", 18, 6_750, "negotiation", "user-1", 0],
-  ["Implantação construtora", 4, 32_000, "won", "user-3", -10],
-  ["Peças — contrato anual", 10, 21_600, "won", "user-2", -20],
-  ["Buffet — eventos 2027", 21, 8_400, "won", "user-2", -3],
-  ["Insumos agrícolas", 6, 11_000, "lost", "user-2", -15],
-  ["Óptica — rede de lojas", 23, 14_200, "lost", "user-3", -7],
+  ["Gestão de matrículas", 7, 12_000, "contacted", "6bec5fb2-eded-4140-a6bd-aae18987c671", 3],
+  ["Roteirização de entregas", 8, 26_400, "contacted", "4159cf4f-2851-4d35-ad89-e3a899a92015", 9],
+  ["CRM para consultoria", 9, 1_490, "contacted", "6bec5fb2-eded-4140-a6bd-aae18987c671", -2],
+  ["Estúdio — plano anual", 11, 2_388, "proposal_sent", "6bec5fb2-eded-4140-a6bd-aae18987c671", 1],
+  [
+    "Integração com open finance",
+    12,
+    54_000,
+    "proposal_sent",
+    "4159cf4f-2851-4d35-ad89-e3a899a92015",
+    6,
+  ],
+  ["Reservas do hotel", 13, 15_800, "proposal_sent", "d2a4d628-76eb-40f6-ae99-a2e24a4d559b", -5],
+  ["Expansão imobiliária", 15, 9_600, "negotiation", "6bec5fb2-eded-4140-a6bd-aae18987c671", 2],
+  ["Distribuição — fase 2", 16, 38_000, "negotiation", "4159cf4f-2851-4d35-ad89-e3a899a92015", 12],
+  ["Software de gráfica", 18, 6_750, "negotiation", "6bec5fb2-eded-4140-a6bd-aae18987c671", 0],
+  ["Implantação construtora", 4, 32_000, "won", "4159cf4f-2851-4d35-ad89-e3a899a92015", -10],
+  ["Peças — contrato anual", 10, 21_600, "won", "d2a4d628-76eb-40f6-ae99-a2e24a4d559b", -20],
+  ["Buffet — eventos 2027", 21, 8_400, "won", "d2a4d628-76eb-40f6-ae99-a2e24a4d559b", -3],
+  ["Insumos agrícolas", 6, 11_000, "lost", "d2a4d628-76eb-40f6-ae99-a2e24a4d559b", -15],
+  ["Óptica — rede de lojas", 23, 14_200, "lost", "4159cf4f-2851-4d35-ad89-e3a899a92015", -7],
 ]
 
 const studioSeeds: Seed[] = [
-  ["Identidade visual do café", 1, 3_500, "contacted", "user-2", 5],
-  ["Site da editora", 2, 9_800, "proposal_sent", "user-1", -1],
+  ["Identidade visual do café", 1, 3_500, "contacted", "d2a4d628-76eb-40f6-ae99-a2e24a4d559b", 5],
+  ["Site da editora", 2, 9_800, "proposal_sent", "6bec5fb2-eded-4140-a6bd-aae18987c671", -1],
 ]
 
 const BASE_DATE = Date.UTC(2026, 9, 31, 15, 0, 0) // 31/10/2026 12:00 em São Paulo
@@ -69,6 +83,6 @@ function toDeals(workspaceId: string, leadPrefix: string, seeds: Seed[]): Deal[]
 }
 
 export const mockDeals = sharedMock<Deal[]>("deals", () => [
-  ...toDeals("ws-1", "acme", acmeSeeds),
-  ...toDeals("ws-2", "studio", studioSeeds),
+  ...toDeals("79a948e2-6369-4d74-ae16-39c70687458c", "acme", acmeSeeds),
+  ...toDeals("b76f3ef2-d030-40bc-abe1-4def474513dc", "studio", studioSeeds),
 ])

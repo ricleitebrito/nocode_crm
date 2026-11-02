@@ -27,8 +27,15 @@ const NOW = Date.UTC(2026, 9, 31, 15, 0, 0)
 
 /** Autores possíveis por workspace (membros mockados). */
 const authorsByWorkspace: Record<string, string[]> = {
-  "ws-1": ["user-1", "user-2", "user-3"],
-  "ws-2": ["user-1", "user-2"],
+  "79a948e2-6369-4d74-ae16-39c70687458c": [
+    "6bec5fb2-eded-4140-a6bd-aae18987c671",
+    "d2a4d628-76eb-40f6-ae99-a2e24a4d559b",
+    "4159cf4f-2851-4d35-ad89-e3a899a92015",
+  ],
+  "b76f3ef2-d030-40bc-abe1-4def474513dc": [
+    "6bec5fb2-eded-4140-a6bd-aae18987c671",
+    "d2a4d628-76eb-40f6-ae99-a2e24a4d559b",
+  ],
 }
 
 /**
@@ -37,7 +44,7 @@ const authorsByWorkspace: Record<string, string[]> = {
  */
 function activitiesFor(lead: Lead, leadIndex: number): Activity[] {
   const count = leadIndex % 3 === 0 ? 0 : 1 + (leadIndex % 4)
-  const authors = authorsByWorkspace[lead.workspace_id] ?? ["user-1"]
+  const authors = authorsByWorkspace[lead.workspace_id] ?? ["6bec5fb2-eded-4140-a6bd-aae18987c671"]
   const start = new Date(lead.created_at).getTime()
   const span = Math.max(NOW - start, 2 * HOUR_MS)
 
