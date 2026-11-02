@@ -8,7 +8,6 @@ import { INVITATION_TTL_DAYS } from "@/lib/config/roles"
 import { getWorkspaceUsage } from "@/lib/data/billing"
 import { getInvitationStatus } from "@/lib/data/invitations"
 import { getWorkspaceMemberDetails } from "@/lib/data/members"
-import { mockDeals } from "@/lib/mocks/deals"
 import { mockInvitations } from "@/lib/mocks/invitations"
 import { simulateLatency } from "@/lib/mocks/latency"
 import { mockWorkspaceMembers } from "@/lib/mocks/workspaces"
@@ -202,10 +201,7 @@ export async function removeMember(workspaceSlug: string, userId: string): Promi
   if (index === -1) return { ok: false, error: MEMBER_NOT_FOUND }
   mockWorkspaceMembers.splice(index, 1)
 
-  // Leads no banco: a FK composta zera `owner_id` quando a associação real for removida (M15).
-  for (const deal of mockDeals) {
-    if (deal.workspace_id === workspace.id && deal.owner_id === id.data) deal.owner_id = null
-  }
+  // Leads e negócios: a FK composta zera `owner_id` quando a associação real for removida (M15).
 
   revalidateMembers(workspace.slug)
   return { ok: true, data: undefined }

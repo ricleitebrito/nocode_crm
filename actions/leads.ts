@@ -6,7 +6,6 @@ import { idSchema, requireWorkspace } from "@/lib/actions/workspace-context"
 import { isWithinLimit, plans } from "@/lib/config/plans"
 import { countLeads } from "@/lib/data/leads"
 import { getWorkspaceMembers } from "@/lib/data/members"
-import { mockDeals } from "@/lib/mocks/deals"
 import { isUuid, translateDbError } from "@/lib/supabase/errors"
 import { createClient } from "@/lib/supabase/server"
 import { leadFormSchema, type LeadFormValues } from "@/lib/validations/lead"
@@ -136,7 +135,7 @@ export async function deleteLead(workspaceSlug: string, leadId: string): Promise
   const id = idSchema.safeParse(leadId)
   if (!id.success || !isUuid(id.data)) return { ok: false, error: NOT_FOUND }
 
-  // Atividades (e, a partir da M13, negócios) saem junto por `on delete cascade`.
+  // Atividades e negócios do lead saem junto por `on delete cascade`.
   const { data, error } = await createClient()
     .from("leads")
     .delete()
@@ -147,11 +146,6 @@ export async function deleteLead(workspaceSlug: string, leadId: string): Promise
   if (error)
     return { ok: false, error: translateDbError(error, "Não foi possível excluir o lead.") }
   if (!data) return { ok: false, error: NOT_FOUND }
-
-  // Negócios ainda mockados até a M13: remove os do lead excluído.
-  for (let i = mockDeals.length - 1; i >= 0; i--) {
-    if (mockDeals[i].lead_id === data.id) mockDeals.splice(i, 1)
-  }
 
   revalidateLeads(workspace.slug, data.id)
   return { ok: true, data: undefined }

@@ -299,7 +299,7 @@ O projeto é construído em **duas fases**:
 - [x] Performance de RLS (revisão M11, skill supabase-postgres-best-practices): as policies de `leads`/`deals`/`activities` avaliam `private.is_workspace_member(workspace_id)` **por linha** (EXPLAIN: `Filter` em cada linha lida). Trocar por `workspace_id in (select private.current_user_workspace_ids())` — função que devolve os workspaces do usuário, avaliada uma vez (InitPlan) — via migration, e conferir o EXPLAIN antes/depois — antes: `Filter: private.is_workspace_member(workspace_id)` por linha; depois: `hashed SubPlan` executado uma vez (`loops=1`)
 - [x] Testes com sessões reais do seed (25 checagens: busca, paginação, isolamento, FK de responsável, autor forçado, exclusão por admin, cascata) e telas renderizadas com login
 
-> Transição até a M13/M15: negócios, convites e a tela de membros seguem nos mocks. Os selects de responsável já leem os membros do banco.
+> Transição até a M15: convites e a tela de membros seguem nos mocks. Os selects de responsável já leem os membros do banco.
 
 **Commit final:** `feat: persiste leads e atividades no Supabase`
 
@@ -312,11 +312,12 @@ O projeto é construído em **duas fases**:
 **Objetivo:** negócios e drag-and-drop persistidos no banco.
 
 **Entregas:**
-- [ ] `lib/data/deals.ts` real, com join de lead e responsável
-- [ ] `actions/deals.ts` real com validação zod
-- [ ] `moveDeal` atualizando `stage` e `position` de forma atômica (função RPC no Postgres via migration)
-- [ ] Atualização otimista mantida, com rollback em erro
-- [ ] Remoção dos mocks de negócios
+- [x] `lib/data/deals.ts` real, com join de lead e responsável (embed pelas FKs compostas)
+- [x] `actions/deals.ts` real com validação zod (lead e responsável conferidos no servidor; novo negócio entra no fim da coluna)
+- [x] `moveDeal` atualizando `stage` e `position` de forma atômica (função RPC no Postgres via migration) — `public.move_deal` (`security invoker`, respeita RLS), trava por workspace (`pg_advisory_xact_lock`) e renumera origem e destino; movimentos simultâneos mantêm posições contíguas
+- [x] Atualização otimista mantida, com rollback em erro
+- [x] Remoção dos mocks de negócios (o dashboard passa a refletir os negócios reais; agregação em SQL fica para a M14)
+- [x] Testes: 10 checagens da RPC com sessões reais (reordenar, trocar de coluna, vizinho inválido, isolamento, `anon`, concorrência) + E2E no Chrome headless (arraste por teclado conferido no banco e após reload, lead criado pelo formulário persistido, busca/filtro e dashboard batendo com o banco)
 
 **Commit final:** `feat: persiste negócios e drag-and-drop do pipeline`
 
