@@ -11,7 +11,6 @@ import { getWorkspaceMemberDetails } from "@/lib/data/members"
 import { mockDeals } from "@/lib/mocks/deals"
 import { mockInvitations } from "@/lib/mocks/invitations"
 import { simulateLatency } from "@/lib/mocks/latency"
-import { mockLeads } from "@/lib/mocks/leads"
 import { mockWorkspaceMembers } from "@/lib/mocks/workspaces"
 import { inviteMemberSchema, memberRoleSchema } from "@/lib/validations/member"
 import { toFieldErrors } from "@/lib/validations/utils"
@@ -203,10 +202,9 @@ export async function removeMember(workspaceSlug: string, userId: string): Promi
   if (index === -1) return { ok: false, error: MEMBER_NOT_FOUND }
   mockWorkspaceMembers.splice(index, 1)
 
-  for (const record of [...mockLeads, ...mockDeals]) {
-    if (record.workspace_id === workspace.id && record.owner_id === id.data) {
-      record.owner_id = null
-    }
+  // Leads no banco: a FK composta zera `owner_id` quando a associação real for removida (M15).
+  for (const deal of mockDeals) {
+    if (deal.workspace_id === workspace.id && deal.owner_id === id.data) deal.owner_id = null
   }
 
   revalidateMembers(workspace.slug)

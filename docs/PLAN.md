@@ -291,12 +291,15 @@ O projeto é construído em **duas fases**:
 **Objetivo:** substituir os mocks de leads e atividades por dados reais.
 
 **Entregas:**
-- [ ] `lib/data/leads.ts` com queries Supabase (busca, filtros, paginação no servidor)
-- [ ] `actions/leads.ts` com validação zod no servidor, checagem de membro e `revalidatePath`
-- [ ] `lib/data/activities.ts` e `actions/activities.ts` reais (autor = usuário logado)
-- [ ] Erros do banco traduzidos para mensagens pt-BR via toast
-- [ ] Remoção dos mocks de leads e atividades
-- [ ] Performance de RLS (revisão M11, skill supabase-postgres-best-practices): as policies de `leads`/`deals`/`activities` avaliam `private.is_workspace_member(workspace_id)` **por linha** (EXPLAIN: `Filter` em cada linha lida). Trocar por `workspace_id in (select private.current_user_workspace_ids())` — função que devolve os workspaces do usuário, avaliada uma vez (InitPlan) — via migration, e conferir o EXPLAIN antes/depois
+- [x] `lib/data/leads.ts` com queries Supabase (busca, filtros, paginação no servidor) — busca sem acento via coluna gerada `search_text` (`unaccent` + índice trigram), datas no fuso de São Paulo, responsável por embed na FK composta
+- [x] `actions/leads.ts` com validação zod no servidor, checagem de membro e `revalidatePath` (limite de leads do plano checado no servidor)
+- [x] `lib/data/activities.ts` e `actions/activities.ts` reais (autor = usuário logado: default `auth.uid()` sem grant de insert em `author_id` + policy)
+- [x] Erros do banco traduzidos para mensagens pt-BR via toast (`lib/supabase/errors.ts`)
+- [x] Remoção dos mocks de leads e atividades (`getWorkspaceMembers` também passou a ler do banco; negócios mockados apontam para os UUIDs dos leads do seed)
+- [x] Performance de RLS (revisão M11, skill supabase-postgres-best-practices): as policies de `leads`/`deals`/`activities` avaliam `private.is_workspace_member(workspace_id)` **por linha** (EXPLAIN: `Filter` em cada linha lida). Trocar por `workspace_id in (select private.current_user_workspace_ids())` — função que devolve os workspaces do usuário, avaliada uma vez (InitPlan) — via migration, e conferir o EXPLAIN antes/depois — antes: `Filter: private.is_workspace_member(workspace_id)` por linha; depois: `hashed SubPlan` executado uma vez (`loops=1`)
+- [x] Testes com sessões reais do seed (25 checagens: busca, paginação, isolamento, FK de responsável, autor forçado, exclusão por admin, cascata) e telas renderizadas com login
+
+> Transição até a M13/M15: negócios, convites e a tela de membros seguem nos mocks. Os selects de responsável já leem os membros do banco.
 
 **Commit final:** `feat: persiste leads e atividades no Supabase`
 

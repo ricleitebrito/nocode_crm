@@ -194,6 +194,7 @@ export type Database = {
           name: string
           owner_id: string | null
           phone: string | null
+          search_text: string | null
           status: Database["public"]["Enums"]["lead_status"]
           updated_at: string
           workspace_id: string
@@ -207,6 +208,7 @@ export type Database = {
           name: string
           owner_id?: string | null
           phone?: string | null
+          search_text?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
           updated_at?: string
           workspace_id: string
@@ -220,6 +222,7 @@ export type Database = {
           name?: string
           owner_id?: string | null
           phone?: string | null
+          search_text?: string | null
           status?: Database["public"]["Enums"]["lead_status"]
           updated_at?: string
           workspace_id?: string
