@@ -1,4 +1,7 @@
-export type PlanId = "free" | "pro"
+import type { Enums } from "@/types/database"
+
+/** Planos = enum `workspace_plan` do banco. */
+export type PlanId = Enums<"workspace_plan">
 
 export type Plan = {
   id: PlanId

@@ -244,15 +244,15 @@ O projeto é construído em **duas fases**:
 
 **Entregas:**
 - [x] Projeto Supabase criado (dev) e Supabase CLI configurado localmente (`feat/supabase-core`: CLI como devDependency, sem stack Docker — migrations aplicadas direto no projeto remoto)
-- [ ] Migration com enums (`workspace_plan`, `member_role`, `lead_status`, `deal_stage`, `activity_type`)
-- [ ] Migration das tabelas `profiles`, `workspaces`, `workspace_members`, `invitations`, `leads`, `deals`, `activities` (CLAUDE.md §4)
-- [ ] Trigger que cria `profiles` ao inserir em `auth.users`
-- [ ] Funções auxiliares `is_workspace_member(ws)` e `is_workspace_admin(ws)` (`security definer`)
-- [ ] RLS habilitado em **todas** as tabelas com policies de select/insert/update/delete por membro/admin
-- [ ] Índices em FKs e colunas filtradas (`workspace_id`, `owner_id`, `stage`, `status`, `lead_id`)
-- [ ] `supabase/seed.sql` com dados equivalentes aos mocks
-- [ ] `types/database.ts` gerado e tipos de domínio derivados dele
-- [ ] Verificação no advisor de segurança do Supabase sem alertas
+- [x] Migration com enums (`workspace_plan`, `member_role`, `lead_status`, `deal_stage`, `activity_type`, `subscription_status`)
+- [x] Migration das tabelas `profiles`, `workspaces`, `workspace_members`, `invitations`, `leads`, `deals`, `activities` (CLAUDE.md §4), com FKs compostas garantindo lead/responsável do mesmo workspace
+- [x] Trigger que cria `profiles` ao inserir em `auth.users` (+ espelho do e-mail, admin automático ao criar workspace e bloqueio de remoção do último admin)
+- [x] Funções auxiliares `is_workspace_member(ws)` e `is_workspace_admin(ws)` (`security definer`, no schema `private`, fora da Data API)
+- [x] RLS habilitado em **todas** as tabelas com policies de select/insert/update/delete por membro/admin; `anon` sem acesso e grants por coluna para `authenticated`
+- [x] Índices em FKs e colunas filtradas (`workspace_id`, `owner_id`, `stage`, `status`, `lead_id`)
+- [x] `supabase/seed.sql` com dados equivalentes aos mocks (3 usuários de teste, senha no cabeçalho do arquivo)
+- [x] `types/database.ts` gerado e tipos de domínio derivados dele
+- [x] Verificação no advisor de segurança do Supabase sem alertas (+ 18 checagens de RLS com login real)
 
 **Commit final:** `feat: cria schema do banco com RLS e tipos gerados`
 
