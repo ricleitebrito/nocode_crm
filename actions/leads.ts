@@ -1,41 +1,26 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { z } from "zod"
 
+import { idSchema, requireWorkspace } from "@/lib/actions/workspace-context"
 import { isWithinLimit, plans } from "@/lib/config/plans"
 import { countLeads } from "@/lib/data/leads"
 import { getWorkspaceMembers } from "@/lib/data/members"
-import { getCurrentUser } from "@/lib/data/users"
-import { getWorkspaceBySlug } from "@/lib/data/workspaces"
-import { mockActivities } from "@/lib/mocks/activities"
 import { mockDeals } from "@/lib/mocks/deals"
-import { simulateLatency } from "@/lib/mocks/latency"
-import { mockLeads } from "@/lib/mocks/leads"
+import { isUuid, translateDbError } from "@/lib/supabase/errors"
+import { createClient } from "@/lib/supabase/server"
 import { leadFormSchema, type LeadFormValues } from "@/lib/validations/lead"
 import { toFieldErrors } from "@/lib/validations/utils"
 import type { ActionResult } from "@/types/actions"
-import type { Lead, WorkspaceWithRole } from "@/types/domain"
+import type { TablesUpdate } from "@/types/database"
 
 /*
- * Fase 1: grava nos mocks em memória. Na Fase 2 (M12) o corpo passa a usar o
- * Supabase (RLS garante o isolamento); as assinaturas permanecem.
+ * Leads no Supabase: `requireWorkspace` confere a associação no servidor e o RLS
+ * de `leads` garante o isolamento por workspace no banco.
  */
 
-const idSchema = z.string().trim().min(1).max(100)
 const NOT_FOUND = "Lead não encontrado. Ele pode ter sido excluído."
-
-type WorkspaceContext = { workspace: WorkspaceWithRole } | { error: string }
-
-/** Resolve o workspace pelo slug e garante que o usuário atual é membro. */
-async function requireWorkspace(workspaceSlug: unknown): Promise<WorkspaceContext> {
-  const slug = idSchema.safeParse(workspaceSlug)
-  if (!slug.success) return { error: "Workspace inválido." }
-  const user = await getCurrentUser()
-  const workspace = await getWorkspaceBySlug(user.id, slug.data)
-  if (!workspace) return { error: "Você não tem acesso a este workspace." }
-  return { workspace }
-}
+const INVALID_INPUT = "Revise os campos destacados."
 
 /** Valida o formulário e confere se o responsável é membro do workspace. */
 async function parseLeadInput(
@@ -44,18 +29,14 @@ async function parseLeadInput(
 ): Promise<{ ok: true; data: LeadFormValues } | Extract<ActionResult, { ok: false }>> {
   const parsed = leadFormSchema.safeParse(input)
   if (!parsed.success) {
-    return {
-      ok: false,
-      error: "Revise os campos destacados.",
-      fieldErrors: toFieldErrors(parsed.error),
-    }
+    return { ok: false, error: INVALID_INPUT, fieldErrors: toFieldErrors(parsed.error) }
   }
   if (parsed.data.ownerId) {
     const members = await getWorkspaceMembers(workspaceId)
     if (!members.some((m) => m.id === parsed.data.ownerId)) {
       return {
         ok: false,
-        error: "Revise os campos destacados.",
+        error: INVALID_INPUT,
         fieldErrors: { ownerId: "O responsável precisa ser membro do workspace." },
       }
     }
@@ -74,13 +55,14 @@ function toLeadFields(values: LeadFormValues) {
     job_title: emptyToNull(values.jobTitle),
     status: values.status,
     owner_id: values.ownerId,
-  } satisfies Partial<Lead>
+  } satisfies TablesUpdate<"leads">
 }
 
 function revalidateLeads(slug: string, leadId?: string) {
   revalidatePath(`/${slug}/leads`)
   revalidatePath(`/${slug}/pipeline`)
   revalidatePath(`/${slug}/dashboard`)
+  revalidatePath(`/${slug}/settings/billing`)
   if (leadId) revalidatePath(`/${slug}/leads/${leadId}`)
 }
 
@@ -89,12 +71,13 @@ export async function createLead(
   input: unknown,
 ): Promise<ActionResult<{ id: string }>> {
   const ctx = await requireWorkspace(workspaceSlug)
-  if ("error" in ctx) return { ok: false, error: ctx.error }
+  if (!ctx.ok) return ctx
   const { workspace } = ctx
 
   const parsed = await parseLeadInput(workspace.id, input)
   if (!parsed.ok) return parsed
 
+  // Limite do plano checado no servidor (CLAUDE.md §5).
   const limit = plans[workspace.plan].limits.leads
   if (!isWithinLimit(limit, await countLeads(workspace.id))) {
     return {
@@ -103,19 +86,17 @@ export async function createLead(
     }
   }
 
-  await simulateLatency()
-  const now = new Date().toISOString()
-  const lead: Lead = {
-    id: `lead-${crypto.randomUUID()}`,
-    workspace_id: workspace.id,
-    ...toLeadFields(parsed.data),
-    created_at: now,
-    updated_at: now,
+  const { data, error } = await createClient()
+    .from("leads")
+    .insert({ workspace_id: workspace.id, ...toLeadFields(parsed.data) })
+    .select("id")
+    .single()
+  if (error) {
+    return { ok: false, error: translateDbError(error, "Não foi possível cadastrar o lead.") }
   }
-  mockLeads.push(lead)
 
   revalidateLeads(workspace.slug)
-  return { ok: true, data: { id: lead.id } }
+  return { ok: true, data: { id: data.id } }
 }
 
 export async function updateLead(
@@ -124,46 +105,54 @@ export async function updateLead(
   input: unknown,
 ): Promise<ActionResult> {
   const ctx = await requireWorkspace(workspaceSlug)
-  if ("error" in ctx) return { ok: false, error: ctx.error }
+  if (!ctx.ok) return ctx
   const { workspace } = ctx
 
   const id = idSchema.safeParse(leadId)
-  if (!id.success) return { ok: false, error: NOT_FOUND }
+  if (!id.success || !isUuid(id.data)) return { ok: false, error: NOT_FOUND }
 
   const parsed = await parseLeadInput(workspace.id, input)
   if (!parsed.ok) return parsed
 
-  await simulateLatency()
-  const lead = mockLeads.find((l) => l.id === id.data && l.workspace_id === workspace.id)
-  if (!lead) return { ok: false, error: NOT_FOUND }
+  const { data, error } = await createClient()
+    .from("leads")
+    .update(toLeadFields(parsed.data))
+    .eq("workspace_id", workspace.id)
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle()
+  if (error) return { ok: false, error: translateDbError(error, "Não foi possível salvar o lead.") }
+  if (!data) return { ok: false, error: NOT_FOUND }
 
-  Object.assign(lead, toLeadFields(parsed.data), { updated_at: new Date().toISOString() })
-
-  revalidateLeads(workspace.slug, lead.id)
+  revalidateLeads(workspace.slug, data.id)
   return { ok: true, data: undefined }
 }
 
 export async function deleteLead(workspaceSlug: string, leadId: string): Promise<ActionResult> {
   const ctx = await requireWorkspace(workspaceSlug)
-  if ("error" in ctx) return { ok: false, error: ctx.error }
+  if (!ctx.ok) return ctx
   const { workspace } = ctx
 
   const id = idSchema.safeParse(leadId)
-  if (!id.success) return { ok: false, error: NOT_FOUND }
+  if (!id.success || !isUuid(id.data)) return { ok: false, error: NOT_FOUND }
 
-  await simulateLatency()
-  const index = mockLeads.findIndex((l) => l.id === id.data && l.workspace_id === workspace.id)
-  if (index === -1) return { ok: false, error: NOT_FOUND }
+  // Atividades (e, a partir da M13, negócios) saem junto por `on delete cascade`.
+  const { data, error } = await createClient()
+    .from("leads")
+    .delete()
+    .eq("workspace_id", workspace.id)
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle()
+  if (error)
+    return { ok: false, error: translateDbError(error, "Não foi possível excluir o lead.") }
+  if (!data) return { ok: false, error: NOT_FOUND }
 
-  mockLeads.splice(index, 1)
-  // Na Fase 2 isto vira `on delete cascade` na FK `activities.lead_id`.
-  for (let i = mockActivities.length - 1; i >= 0; i--) {
-    if (mockActivities[i].lead_id === id.data) mockActivities.splice(i, 1)
-  }
+  // Negócios ainda mockados até a M13: remove os do lead excluído.
   for (let i = mockDeals.length - 1; i >= 0; i--) {
-    if (mockDeals[i].lead_id === id.data) mockDeals.splice(i, 1)
+    if (mockDeals[i].lead_id === data.id) mockDeals.splice(i, 1)
   }
 
-  revalidateLeads(workspace.slug, id.data)
+  revalidateLeads(workspace.slug, data.id)
   return { ok: true, data: undefined }
 }

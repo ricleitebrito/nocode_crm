@@ -77,7 +77,8 @@ export type WorkspaceWithRole = Workspace & {
 /** Ciclo de qualificação do lead (o PRD não define a lista; ver `lib/config/lead-status.ts`). */
 export type LeadStatus = Enums<"lead_status">
 
-export type Lead = Tables<"leads">
+/** `search_text` é coluna gerada só para busca no banco; não sai nas queries. */
+export type Lead = Omit<Tables<"leads">, "search_text">
 
 /** Lead com o perfil do responsável, para listagem e detalhe. */
 export type LeadWithOwner = Lead & {

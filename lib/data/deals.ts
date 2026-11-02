@@ -1,11 +1,11 @@
 import "server-only"
 
 import { pipelineStages } from "@/lib/config/pipeline"
+import { getLeadSummaries } from "@/lib/data/leads"
 import { mockDeals } from "@/lib/mocks/deals"
-import { mockLeads } from "@/lib/mocks/leads"
 import { mockProfiles } from "@/lib/mocks/users"
 import { NO_OWNER_FILTER } from "@/lib/validations/lead"
-import type { Deal, DealWithRelations } from "@/types/domain"
+import type { Deal, DealWithRelations, LeadSummary } from "@/types/domain"
 
 export type DealFilters = {
   /** Id do responsável ou `none` para negócios sem responsável. */
@@ -14,11 +14,10 @@ export type DealFilters = {
 
 const stageOrder = new Map(pipelineStages.map((stage, index) => [stage.key, index]))
 
-function withRelations(deal: Deal): DealWithRelations {
-  const lead = mockLeads.find((l) => l.id === deal.lead_id)
+function withRelations(deal: Deal, lead: LeadSummary): DealWithRelations {
   return {
     ...deal,
-    lead: lead ? { id: lead.id, name: lead.name, company: lead.company } : null,
+    lead,
     owner: mockProfiles.find((p) => p.id === deal.owner_id) ?? null,
   }
 }
@@ -28,7 +27,7 @@ export async function getDealsByWorkspace(
   workspaceId: string,
   filters: DealFilters = {},
 ): Promise<DealWithRelations[]> {
-  return mockDeals
+  const deals = mockDeals
     .filter((deal) => {
       if (deal.workspace_id !== workspaceId) return false
       if (!filters.owner) return true
@@ -40,7 +39,16 @@ export async function getDealsByWorkspace(
       (a, b) =>
         (stageOrder.get(a.stage) ?? 0) - (stageOrder.get(b.stage) ?? 0) || a.position - b.position,
     )
-    .map(withRelations)
+  // Leads já vêm do banco (M12); negócio cujo lead foi excluído some, como faria o
+  // `on delete cascade` da FK quando os negócios forem para o banco (M13).
+  const leads = await getLeadSummaries(
+    workspaceId,
+    deals.map((deal) => deal.lead_id),
+  )
+  return deals.flatMap((deal) => {
+    const lead = leads.get(deal.lead_id)
+    return lead ? [withRelations(deal, lead)] : []
+  })
 }
 
 /** Quantidade de negócios do workspace (sem filtros), para o estado vazio. */

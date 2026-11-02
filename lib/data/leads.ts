@@ -1,10 +1,9 @@
 import "server-only"
 
-import { mockLeads } from "@/lib/mocks/leads"
-import { mockProfiles } from "@/lib/mocks/users"
-import { toDateKey } from "@/lib/utils"
+import { isUuid } from "@/lib/supabase/errors"
+import { createClient } from "@/lib/supabase/server"
 import { LEADS_PAGE_SIZE, NO_OWNER_FILTER, type LeadFilters } from "@/lib/validations/lead"
-import type { Lead, LeadSummary, LeadWithOwner } from "@/types/domain"
+import type { LeadSummary, LeadWithOwner, Profile } from "@/types/domain"
 
 export type LeadsPage = {
   items: LeadWithOwner[]
@@ -15,61 +14,139 @@ export type LeadsPage = {
   pageSize: number
 }
 
-function withOwner(lead: Lead): LeadWithOwner {
-  return { ...lead, owner: mockProfiles.find((p) => p.id === lead.owner_id) ?? null }
+/*
+ * O responsável vem pela FK composta (workspace_id, owner_id) → workspace_members,
+ * e dali para profiles. RLS de `leads` garante que só membros leem.
+ */
+const LEAD_COLUMNS =
+  "id, workspace_id, name, email, phone, company, job_title, status, owner_id, created_at, updated_at"
+const LEAD_WITH_OWNER = `${LEAD_COLUMNS}, owner:workspace_members!leads_workspace_id_owner_id_fkey(profile:profiles(id, full_name, avatar_url))`
+
+type LeadRow = Omit<LeadWithOwner, "owner"> & {
+  owner: { profile: Profile | null } | null
 }
 
-/** Remove acentos e caixa para busca tolerante ("joao" encontra "João"). */
+function toLeadWithOwner({ owner, ...lead }: LeadRow): LeadWithOwner {
+  return { ...lead, owner: owner?.profile ?? null }
+}
+
+/** Mesma normalização da coluna `search_text` (`private.normalize_search`): sem acento, minúscula. */
 function normalize(value: string): string {
   return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 }
 
-function matchesFilters(lead: Lead, filters: LeadFilters): boolean {
-  if (filters.status && lead.status !== filters.status) return false
-  if (filters.owner) {
-    if (
-      filters.owner === NO_OWNER_FILTER ? lead.owner_id !== null : lead.owner_id !== filters.owner
-    )
-      return false
-  }
-  if (filters.from || filters.to) {
-    const day = toDateKey(lead.created_at)
-    if (filters.from && day < filters.from) return false
-    if (filters.to && day > filters.to) return false
-  }
-  if (filters.q) {
-    const term = normalize(filters.q)
-    const haystack = [lead.name, lead.email, lead.company].filter(Boolean).map((v) => normalize(v!))
-    if (!haystack.some((v) => v.includes(term))) return false
-  }
-  return true
+/** Escapa curingas do LIKE para buscar o texto literal. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`)
 }
 
-/** Leads do workspace com busca, filtros e paginação, mais recentes primeiro. */
+/** Início do dia civil em São Paulo (sem horário de verão desde 2019). */
+function startOfDaySaoPaulo(dateKey: string): string {
+  return `${dateKey}T00:00:00-03:00`
+}
+
+function nextDayKey(dateKey: string): string {
+  const date = new Date(`${dateKey}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + 1)
+  return date.toISOString().slice(0, 10)
+}
+
+const EMPTY_PAGE = (page = 1): LeadsPage => ({
+  items: [],
+  total: 0,
+  page,
+  pageCount: 1,
+  pageSize: LEADS_PAGE_SIZE,
+})
+
+/** Leads do workspace com busca, filtros e paginação no servidor, mais recentes primeiro. */
 export async function getLeads(workspaceId: string, filters: LeadFilters = {}): Promise<LeadsPage> {
-  const filtered = mockLeads
-    .filter((lead) => lead.workspace_id === workspaceId && matchesFilters(lead, filters))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+  // Id de responsável inválido nunca casa com nada (e quebraria o cast para uuid).
+  if (filters.owner && filters.owner !== NO_OWNER_FILTER && !isUuid(filters.owner)) {
+    return EMPTY_PAGE()
+  }
 
+  const supabase = createClient()
   const pageSize = LEADS_PAGE_SIZE
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const page = Math.min(filters.page ?? 1, pageCount)
-  const items = filtered.slice((page - 1) * pageSize, page * pageSize).map(withOwner)
 
-  return { items, total: filtered.length, page, pageCount, pageSize }
+  const fetchPage = (page: number) => {
+    let query = supabase
+      .from("leads")
+      .select(LEAD_WITH_OWNER, { count: "exact" })
+      .eq("workspace_id", workspaceId)
+
+    if (filters.status) query = query.eq("status", filters.status)
+    if (filters.owner) {
+      query =
+        filters.owner === NO_OWNER_FILTER
+          ? query.is("owner_id", null)
+          : query.eq("owner_id", filters.owner)
+    }
+    if (filters.from) query = query.gte("created_at", startOfDaySaoPaulo(filters.from))
+    if (filters.to) query = query.lt("created_at", startOfDaySaoPaulo(nextDayKey(filters.to)))
+    if (filters.q) query = query.ilike("search_text", `%${escapeLike(normalize(filters.q))}%`)
+
+    return query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range((page - 1) * pageSize, page * pageSize - 1)
+      .returns<LeadRow[]>()
+  }
+
+  const requested = filters.page ?? 1
+  let { data, count, error } = await fetchPage(requested)
+  // PGRST103 = página além do fim: o total ainda não é conhecido, refaz pela 1ª página.
+  if (error?.code === "PGRST103") ({ data, count, error } = await fetchPage(1))
+  if (error) throw new Error("Não foi possível carregar os leads.", { cause: error })
+
+  const total = count ?? 0
+  const pageCount = Math.max(1, Math.ceil(total / pageSize))
+  const page = Math.min(requested, pageCount)
+
+  // Página pedida passou do fim (ex.: filtro reduziu o total): mostra a última.
+  if (page !== requested) {
+    const last = await fetchPage(page)
+    if (last.error) throw new Error("Não foi possível carregar os leads.", { cause: last.error })
+    data = last.data
+  }
+
+  return { items: (data ?? []).map(toLeadWithOwner), total, page, pageCount, pageSize }
 }
 
 /** Quantidade de leads do workspace (para estado vazio e limite do plano). */
 export async function countLeads(workspaceId: string): Promise<number> {
-  return mockLeads.filter((lead) => lead.workspace_id === workspaceId).length
+  const { count, error } = await createClient()
+    .from("leads")
+    .select("id", { count: "exact", head: true })
+    .eq("workspace_id", workspaceId)
+  if (error) throw new Error("Não foi possível contar os leads.", { cause: error })
+  return count ?? 0
 }
 
 /** Todos os leads do workspace em forma resumida, por nome (para o select do negócio). */
 export async function getLeadOptions(workspaceId: string): Promise<LeadSummary[]> {
-  return mockLeads
-    .filter((lead) => lead.workspace_id === workspaceId)
-    .map(({ id, name, company }) => ({ id, name, company }))
-    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+  const { data, error } = await createClient()
+    .from("leads")
+    .select("id, name, company")
+    .eq("workspace_id", workspaceId)
+  if (error) throw new Error("Não foi possível carregar os leads.", { cause: error })
+  return data.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+}
+
+/** Resumo (id, nome, empresa) dos leads informados, por id. */
+export async function getLeadSummaries(
+  workspaceId: string,
+  leadIds: string[],
+): Promise<Map<string, LeadSummary>> {
+  const ids = Array.from(new Set(leadIds)).filter(isUuid)
+  if (ids.length === 0) return new Map()
+  const { data, error } = await createClient()
+    .from("leads")
+    .select("id, name, company")
+    .eq("workspace_id", workspaceId)
+    .in("id", ids)
+  if (error) throw new Error("Não foi possível carregar os leads.", { cause: error })
+  return new Map(data.map((lead) => [lead.id, lead]))
 }
 
 /** Lead pelo id, apenas se pertencer ao workspace; caso contrário `null`. */
@@ -77,6 +154,14 @@ export async function getLeadById(
   workspaceId: string,
   leadId: string,
 ): Promise<LeadWithOwner | null> {
-  const lead = mockLeads.find((l) => l.id === leadId && l.workspace_id === workspaceId)
-  return lead ? withOwner(lead) : null
+  if (!isUuid(leadId)) return null
+  const { data, error } = await createClient()
+    .from("leads")
+    .select(LEAD_WITH_OWNER)
+    .eq("workspace_id", workspaceId)
+    .eq("id", leadId)
+    .returns<LeadRow[]>()
+    .maybeSingle()
+  if (error) throw new Error("Não foi possível carregar o lead.", { cause: error })
+  return data ? toLeadWithOwner(data) : null
 }
