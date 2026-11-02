@@ -243,7 +243,7 @@ O projeto é construído em **duas fases**:
 **Objetivo:** banco de dados completo, seguro e versionado.
 
 **Entregas:**
-- [ ] Projeto Supabase criado (dev) e Supabase CLI configurado localmente
+- [x] Projeto Supabase criado (dev) e Supabase CLI configurado localmente (`feat/supabase-core`: CLI como devDependency, sem stack Docker — migrations aplicadas direto no projeto remoto)
 - [ ] Migration com enums (`workspace_plan`, `member_role`, `lead_status`, `deal_stage`, `activity_type`)
 - [ ] Migration das tabelas `profiles`, `workspaces`, `workspace_members`, `invitations`, `leads`, `deals`, `activities` (CLAUDE.md §4)
 - [ ] Trigger que cria `profiles` ao inserir em `auth.users`
@@ -265,8 +265,8 @@ O projeto é construído em **duas fases**:
 **Objetivo:** usuários reais autenticados, com criação e troca de workspaces isolados.
 
 **Entregas:**
-- [ ] `lib/supabase/client.ts`, `server.ts` e `middleware.ts` com `@supabase/ssr`
-- [ ] `middleware.ts` com refresh de sessão e proteção de `(app)`
+- [x] `lib/supabase/client.ts`, `server.ts`, `admin.ts` e `middleware.ts` com `@supabase/ssr` + `lib/env.ts` validando variáveis (`feat/supabase-core`)
+- [ ] `middleware.ts` com refresh de sessão e proteção de `(app)` (refresh de sessão já feito em `feat/supabase-core`; falta a proteção)
 - [ ] Login e cadastro com e-mail/senha + magic link + recuperação de senha
 - [ ] Rota de callback de auth e logout
 - [ ] `actions/workspaces.ts` — criar workspace (criador vira admin), slug único
