@@ -274,7 +274,9 @@ O projeto é construído em **duas fases**:
 - [x] Workspace switcher lendo os workspaces reais do usuário
 - [x] Redirecionamento pós-login para o último workspace (cookie `last_workspace`) ou onboarding
 - [x] Teste manual de isolamento: usuário A não acessa dados do workspace de B (sessões reais do seed: 404 em workspace alheio)
-- [ ] Testar no navegador os fluxos por e-mail (confirmação de cadastro, link mágico, recuperação) após liberar `http://localhost:3000/auth/callback` nas Redirect URLs do Supabase
+- [x] Fluxo cadastro → confirmação → onboarding → dashboard → logout → login testado com as actions reais e conferido no banco (usuário, perfil, workspace e admin criados); confirmação também validada no navegador
+- [x] Link de confirmação aberto em outro navegador (sem o cookie `code-verifier` do PKCE): o e-mail fica confirmado, mas a sessão não é criada — o callback agora explica isso e orienta entrar com a senha (antes dizia "link inválido")
+- [ ] Testar no navegador o link mágico e a recuperação de senha (bloqueado pelo limite de 2 e-mails/h do SMTP padrão do Supabase — ver M15)
 
 > Transição até a M12/M15: leads, negócios, atividades, membros e convites ainda leem `lib/mocks/`, agora com os mesmos UUIDs do `supabase/seed.sql` — logado como um usuário do seed, as telas mostram os dados equivalentes. Workspaces criados de verdade aparecem vazios nessas telas, e aceitar convite ainda não cria o membro no banco (M15).
 
@@ -294,6 +296,7 @@ O projeto é construído em **duas fases**:
 - [ ] `lib/data/activities.ts` e `actions/activities.ts` reais (autor = usuário logado)
 - [ ] Erros do banco traduzidos para mensagens pt-BR via toast
 - [ ] Remoção dos mocks de leads e atividades
+- [ ] Performance de RLS (revisão M11, skill supabase-postgres-best-practices): as policies de `leads`/`deals`/`activities` avaliam `private.is_workspace_member(workspace_id)` **por linha** (EXPLAIN: `Filter` em cada linha lida). Trocar por `workspace_id in (select private.current_user_workspace_ids())` — função que devolve os workspaces do usuário, avaliada uma vez (InitPlan) — via migration, e conferir o EXPLAIN antes/depois
 
 **Commit final:** `feat: persiste leads e atividades no Supabase`
 
@@ -345,6 +348,8 @@ O projeto é construído em **duas fases**:
 - [ ] `/invite/[token]` real: valida token, exige login/cadastro com o e-mail convidado, cria `workspace_members` e marca `accepted_at`
 - [ ] Alterar papel e remover membro (somente admin; impedir remover o último admin)
 - [ ] Permissões checadas no servidor e refletidas nas policies RLS
+- [ ] SMTP próprio no Supabase Auth (Resend via SMTP): o SMTP padrão envia só 2 e-mails/h e apenas para membros do time do projeto
+- [ ] Templates de e-mail do Supabase Auth com link `token_hash` para `/auth/callback` (já suportado), para a confirmação funcionar mesmo aberta em outro navegador/dispositivo
 
 **Commit final:** `feat: adiciona convites por e-mail e permissões de admin e membro`
 
@@ -389,6 +394,7 @@ O projeto é construído em **duas fases**:
 - [ ] Revisão de segurança: nenhuma chave secreta em `NEXT_PUBLIC_*`, validação zod em todas as actions
 - [ ] Páginas `not-found` e `error` customizadas
 - [ ] Revisão de performance (consultas indexadas, Server Components, bundle)
+- [ ] Reduzir a expiração do JWT no Supabase Auth (hoje 1h): após o logout a sessão é revogada (refresh e `/auth/v1/user` recusados), mas um access token já emitido segue válido no `getClaims()` e na Data API até expirar
 
 **Commit final:** `chore: adiciona testes de RLS e E2E e revisa segurança`
 

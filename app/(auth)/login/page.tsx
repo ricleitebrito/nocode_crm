@@ -17,10 +17,18 @@ import {
 
 export const metadata: Metadata = { title: "Entrar" }
 
+/** Mensagens para `?error=` vindo de `app/auth/callback`. */
+const LINK_ERRORS: Record<string, string> = {
+  link: "O link é inválido ou expirou. Entre com sua senha ou peça um novo link.",
+  "other-browser":
+    "O link foi aberto em outro navegador ou dispositivo. Se era a confirmação do cadastro, seu e-mail já está confirmado: entre com sua senha. Links de acesso devem ser abertos no mesmo navegador em que foram pedidos.",
+}
+
 export default async function LoginPage({ searchParams }: { searchParams: SearchParams }) {
   const next = parseNextParam(searchParams.next)
   const email = parseEmailParam(searchParams.email)
-  const linkError = firstParam(searchParams.error) === "link"
+  const errorParam = firstParam(searchParams.error)
+  const linkError = errorParam ? LINK_ERRORS[errorParam] : undefined
 
   const user = await getOptionalUser()
   if (user) redirect(next ?? (await getPostLoginPath(user.id)))
@@ -42,7 +50,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
           className="mb-4 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
         >
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>O link é inválido ou expirou. Entre com sua senha ou peça um novo link.</span>
+          <span>{linkError}</span>
         </p>
       )}
       <LoginForm next={next} defaultEmail={email} />
