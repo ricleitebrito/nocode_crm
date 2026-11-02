@@ -204,13 +204,13 @@ O projeto é construído em **duas fases**:
 **Objetivo:** página pública de apresentação do produto.
 
 **Entregas:**
-- [ ] `app/(marketing)/layout.tsx` com header (logo, Entrar, Começar grátis) e footer
-- [ ] Hero com título, subtítulo, CTA e imagem/print do Kanban
-- [ ] Seção Funcionalidades (Leads, Pipeline, Atividades, Dashboard, Times)
-- [ ] Seção Planos e preços (Free vs Pro) lendo de `lib/config/plans.ts`
-- [ ] CTA final
-- [ ] Metadados SEO e Open Graph a partir de `lib/config/site.ts`
-- [ ] Responsiva e com dark mode
+- [x] `app/(marketing)/layout.tsx` com header (logo, Entrar, Começar grátis) e footer
+- [x] Hero com título, subtítulo, CTA e imagem/print do Kanban
+- [x] Seção Funcionalidades (Leads, Pipeline, Atividades, Dashboard, Times)
+- [x] Seção Planos e preços (Free vs Pro) lendo de `lib/config/plans.ts`
+- [x] CTA final
+- [x] Metadados SEO e Open Graph a partir de `lib/config/site.ts`
+- [x] Responsiva e com dark mode
 
 **Commit final:** `feat: adiciona landing page com funcionalidades e planos`
 
