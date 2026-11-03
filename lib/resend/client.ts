@@ -42,6 +42,8 @@ export async function sendEmail({
       console.error("[resend]", error?.name, error?.message)
       return { ok: false, reason: error?.message ?? "Resposta vazia do Resend." }
     }
+    // Só o id (sem destinatário): permite localizar o envio no painel do Resend.
+    console.info("[resend] enviado", data.id)
     return { ok: true, id: data.id }
   } catch (error) {
     console.error("[resend]", error)

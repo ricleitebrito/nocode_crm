@@ -36,6 +36,12 @@ const LAST_ADMIN = "O workspace precisa ter pelo menos um administrador."
 
 type InvitationResult = ActionResult<{ id: string; emailSent: boolean }>
 
+const DUPLICATE_INVITATION = {
+  ok: false as const,
+  error: "Já existe um convite pendente para este e-mail.",
+  fieldErrors: { email: "Já existe um convite pendente para este e-mail." },
+}
+
 function revalidateMembers(slug: string) {
   // Layout inteiro: os selects de responsável (leads, pipeline) também mudam.
   revalidatePath(`/${slug}`, "layout")
@@ -128,13 +134,7 @@ export async function inviteMember(
     .is("accepted_at", null)
     .maybeSingle()
   if (existingError) return memberWriteError(existingError, "Não foi possível criar o convite.")
-  if (existing && getInvitationStatus(existing) === "valid") {
-    return {
-      ok: false,
-      error: "Já existe um convite pendente para este e-mail.",
-      fieldErrors: { email: "Já existe um convite pendente para este e-mail." },
-    }
-  }
+  if (existing && getInvitationStatus(existing) === "valid") return DUPLICATE_INVITATION
 
   const limitError = await memberLimitError(workspace)
   if (limitError) return { ok: false, error: limitError }
@@ -153,6 +153,8 @@ export async function inviteMember(
         .insert({ workspace_id: workspace.id, email, role, expires_at: invitationExpiry() })
         .select("id, email, role, token, expires_at")
         .single()
+  // 23505: outro admin convidou o mesmo e-mail entre a checagem e o insert (índice único).
+  if (error?.code === "23505") return DUPLICATE_INVITATION
   if (error) return memberWriteError(error, "Não foi possível criar o convite.")
 
   const emailSent = await sendInvitationEmail(invitation, workspace, user)
