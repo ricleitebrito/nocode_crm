@@ -65,9 +65,16 @@ export function InviteMemberButton({ workspaceSlug, disabled }: InviteMemberButt
     try {
       const result = await inviteMember(workspaceSlug, values)
       if (!result.ok) return applyActionError(form, result)
-      toast.success(`Convite criado para ${values.email.trim().toLowerCase()}.`, {
-        description: "Copie o link na lista de convites pendentes para compartilhar.",
-      })
+      const email = values.email.trim().toLowerCase()
+      if (result.data.emailSent) {
+        toast.success(`Convite enviado para ${email}.`, {
+          description: "A pessoa recebe um e-mail com o link para entrar no workspace.",
+        })
+      } else {
+        toast.warning(`Convite criado para ${email}, mas o e-mail não foi enviado.`, {
+          description: "Copie o link na lista de convites pendentes e envie por outro canal.",
+        })
+      }
       setOpen(false)
     } catch {
       toast.error(NETWORK_ERROR_MESSAGE)
