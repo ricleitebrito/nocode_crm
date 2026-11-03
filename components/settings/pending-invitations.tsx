@@ -18,6 +18,7 @@ import { siteConfig } from "@/lib/config/site"
 import { roleLabels } from "@/lib/config/roles"
 import { NETWORK_ERROR_MESSAGE } from "@/lib/forms"
 import { cn, formatDate } from "@/lib/utils"
+import type { ActionResult } from "@/types/actions"
 import type { PendingInvitation } from "@/types/domain"
 
 type PendingInvitationsProps = {
@@ -35,14 +36,21 @@ export function PendingInvitations({
 
   async function run(
     invitation: PendingInvitation,
-    action: typeof resendInvitation,
+    action: (
+      workspaceSlug: string,
+      invitationId: string,
+    ) => Promise<ActionResult<{ emailSent: boolean } | undefined>>,
     successMessage: string,
   ) {
     setBusyId(invitation.id)
     try {
       const result = await action(workspaceSlug, invitation.id)
       if (!result.ok) toast.error(result.error)
-      else toast.success(successMessage)
+      else if (result.data?.emailSent === false) {
+        toast.warning("Link renovado, mas o e-mail não foi enviado.", {
+          description: "Use “Copiar link” e envie o convite por outro canal.",
+        })
+      } else toast.success(successMessage)
     } catch {
       toast.error(NETWORK_ERROR_MESSAGE)
     } finally {

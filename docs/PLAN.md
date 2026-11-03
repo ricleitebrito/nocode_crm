@@ -299,7 +299,6 @@ O projeto é construído em **duas fases**:
 - [x] Performance de RLS (revisão M11, skill supabase-postgres-best-practices): as policies de `leads`/`deals`/`activities` avaliam `private.is_workspace_member(workspace_id)` **por linha** (EXPLAIN: `Filter` em cada linha lida). Trocar por `workspace_id in (select private.current_user_workspace_ids())` — função que devolve os workspaces do usuário, avaliada uma vez (InitPlan) — via migration, e conferir o EXPLAIN antes/depois — antes: `Filter: private.is_workspace_member(workspace_id)` por linha; depois: `hashed SubPlan` executado uma vez (`loops=1`)
 - [x] Testes com sessões reais do seed (25 checagens: busca, paginação, isolamento, FK de responsável, autor forçado, exclusão por admin, cascata) e telas renderizadas com login
 
-> Transição até a M15: convites e a tela de membros seguem nos mocks. Os selects de responsável já leem os membros do banco.
 
 **Commit final:** `feat: persiste leads e atividades no Supabase`
 
@@ -347,14 +346,15 @@ O projeto é construído em **duas fases**:
 **Objetivo:** convidar colaboradores por e-mail e aplicar permissões de papel.
 
 **Entregas:**
-- [ ] `lib/resend/` com client e domínio de envio configurado
-- [ ] Template `emails/invitation.tsx` (React Email) em pt-BR
-- [ ] `actions/invitations.ts` — criar convite (somente admin), token seguro, `expires_at`, reenviar e cancelar
-- [ ] `/invite/[token]` real: valida token, exige login/cadastro com o e-mail convidado, cria `workspace_members` e marca `accepted_at`
-- [ ] Alterar papel e remover membro (somente admin; impedir remover o último admin)
-- [ ] Permissões checadas no servidor e refletidas nas policies RLS
-- [ ] SMTP próprio no Supabase Auth (Resend via SMTP): o SMTP padrão envia só 2 e-mails/h e apenas para membros do time do projeto
-- [ ] Templates de e-mail do Supabase Auth com link `token_hash` para `/auth/callback` (já suportado), para a confirmação funcionar mesmo aberta em outro navegador/dispositivo
+- [x] `lib/resend/` com client e domínio de envio configurado — `RESEND_FROM_EMAIL` (padrão: domínio de testes `onboarding@resend.dev`, que só entrega para o dono da conta e os endereços de teste do Resend); falha no envio não desfaz o convite e a tela orienta copiar o link
+- [x] Template `emails/invitation.tsx` (React Email) em pt-BR, com versão em texto
+- [x] `actions/invitations.ts` — criar convite (somente admin), token seguro, `expires_at`, reenviar e cancelar (em `actions/members.ts`; token de 32 bytes do banco, renovado no reenvio; convite expirado para o mesmo e-mail é renovado)
+- [x] `/invite/[token]` real: valida token, exige login/cadastro com o e-mail convidado, cria `workspace_members` e marca `accepted_at` (service role no servidor; o convite é reivindicado antes de criar o membro, e devolvido se a criação falhar)
+- [x] Alterar papel e remover membro (somente admin; impedir remover o último admin)
+- [x] Permissões checadas no servidor e refletidas nas policies RLS — migration `members_via_invitation_only`: admin não insere mais membros direto pela Data API (antes podia adicionar qualquer usuário e passar a ler o e-mail dele)
+- [x] Testes: 8 checagens de RLS (membro sem acesso a convites/papéis, último admin, `accepted_at` sem grant) + E2E no Chrome com 3 usuários (convidar com envio pelo Resend, duplicado, mudar papel, link aberto por outro e-mail, aceitar, reabrir link aceito, remover membro e perda de acesso, falha de envio com aviso, cancelar convite)
+- [ ] SMTP próprio no Supabase Auth (Resend via SMTP): o SMTP padrão envia só 2 e-mails/h e apenas para membros do time do projeto — **pendente: exige domínio verificado no Resend** (com `onboarding@resend.dev` o Auth só conseguiria mandar e-mail para o dono da conta) e configuração no painel do Supabase
+- [ ] Templates de e-mail do Supabase Auth com link `token_hash` para `/auth/callback` (já suportado), para a confirmação funcionar mesmo aberta em outro navegador/dispositivo — **pendente: configuração no painel do Supabase** (Authentication → Email Templates)
 
 **Commit final:** `feat: adiciona convites por e-mail e permissões de admin e membro`
 
